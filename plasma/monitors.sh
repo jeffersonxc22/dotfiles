@@ -26,7 +26,9 @@ if outs.get("eDP-1", {}).get("enabled"):
 print("output.DP-1.primary")
 print("output.DP-1.position.0,0")
 if outs.get("DP-3", {}).get("connected"):
-    print("output.DP-3.position.2560,0")
+    # posição é em pixels lógicos: largura do modo dividida pela escala
+    d = outs["DP-1"]
+    print("output.DP-3.position.%d,0" % round(d["size"]["width"] / d["scale"]))
 ' <<<"$json")
 
 if ((${#args[@]} == 0)); then

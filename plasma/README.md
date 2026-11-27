@@ -23,33 +23,40 @@ em `~/.local/state/dotfiles/`, instala os scripts e serviços deste diretório,
 configura os gaps e o efeito, cria até dez espaços sem apagar outros existentes,
 e ajusta o primeiro painel com bandeja. Os dez primeiros espaços recebem nomes
 numéricos; os outros são preservados. O script altera atalhos existentes,
-inclusive Meta+0, Meta+Q, Meta+T e Meta+B. Revise conflitos específicos da
+inclusive Meta+0, Meta+Q, Meta+Enter, Meta+I e Meta+B. Revise conflitos específicos da
 máquina antes de rodar: não há detecção completa de todos os conflitos.
 
 Atalhos de movimento foram configurados para o teclado brasileiro ABNT2:
 Meta+Shift+2 é registrado como Meta+@, por exemplo. Outros layouts podem
 precisar de ajustes. Meta+1…9 e Meta+0 mudam de espaço; acrescentar Shift move
 a janela ativa e acompanha a janela. Meta sozinho abre KRunner; Meta+Espaço
-também. Meta+Q fecha a janela, Meta+T abre Kitty, Meta+B abre uma nova janela
-do Helium e Meta+X abre a tela de sessão. Meta+E e Meta+L dependem dos atalhos
+também. Meta+Q fecha a janela, Meta+Enter abre Kitty
+(o Set master do Krohnkite fica sem atalho), Meta+B abre uma nova janela
+do Helium, Meta+I abre o Herdr (`herdr-app`, opcional) e Meta+X abre a tela de sessão. Meta+E e Meta+L dependem dos atalhos
 existentes do KDE. O possível conflito de Meta+L com foco do Krohnkite deve ser
 verificado em cada instalação. Alt+F4 e Ctrl+Alt+Del são preservados.
 
 Krohnkite usa BTree como layout padrão, com gaps de 12 px e 20 px embaixo;
 Meta+F alterna entre Monocle sem maximização automática e o layout anterior.
 Meta+D minimiza as janelas da área de trabalho atual; restaure-as pelo painel.
+O foco segue o mouse (`FocusPolicy=FocusFollowsMouse`) e o ponteiro vai ao
+centro da janela focada pelo teclado (`movePointerOnFocus` do Krohnkite).
 Maxpadd fica desativado. Geometry Change anima o redimensionamento; confirme
 visualmente a compatibilidade com a versão do KWin.
+
+O script KWin `backlight-rescale` reinicia o PowerDevil quando a tela embutida
+liga. Sem isso, o PowerDevil iniciado com ela desligada usa a escala 0-100 do
+backlight `nvidia_0` no painel Intel (0-96000) e a tela fica quase apagada.
 
 ## Claude e Configurações
 
 `./plasma/claude-shortcuts.sh --apply` define Meta+C para abrir/focar o app
-Claude, Meta+I para o quick entry do Claude e move as Configurações do Sistema
-de Meta+I (padrão do Plasma) para Meta+S; Krohnkite Increase fica sem atalho.
+Claude. O quick entry do Claude não recebe atalho: Meta+I é do Herdr. As
+Configurações do Sistema ficam em Meta+Shift+S; Krohnkite Increase fica sem atalho.
+Meta+S (e Print) abre o Spectacle, definido em `apply.sh`.
 Também cria a regra KWin `claude-focus` (prevenção de roubo de foco: nenhuma),
 porque no Wayland o atalho via portal não envia token de ativação e a janela
-abria atrás das outras. O Claude precisa estar aberto e com o quick entry
-ativado pelo menos uma vez, para o atalho existir no kglobalaccel.
+abria atrás das outras.
 
 ## Layan
 

@@ -109,7 +109,7 @@ fi
 # ------------------------------------- 4. conflito com o kitty do dnf + service
 info "4/5 Resolvendo conflito com o kitty do dnf e o $SVC_NAME"
 
-# 4a. Unit do atalho Meta+T: plasma/apply.sh grava o kitty do PATH; aponte para o oficial.
+# 4a. Unit do atalho Meta+Enter: plasma/apply.sh grava o kitty do PATH; aponte para o oficial.
 if [[ -f "$SVC_DST" && ! -L "$SVC_DST" ]]; then
     if grep -q -- "-- $BIN_DIR/kitty\$" "$SVC_DST"; then
         ok "$SVC_DST já usa $BIN_DIR/kitty"

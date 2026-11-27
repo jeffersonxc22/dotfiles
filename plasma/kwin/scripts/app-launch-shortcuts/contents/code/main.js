@@ -14,3 +14,7 @@ registerShortcut("Open Helium window", "Open Helium window", "", function () {
 registerShortcut("Open Claude", "Open Claude", "", function () {
     launch("shortcut-claude.service");
 });
+
+registerShortcut("Open Herdr", "Open Herdr", "", function () {
+    launch("shortcut-herdr.service");
+});

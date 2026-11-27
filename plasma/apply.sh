@@ -15,6 +15,8 @@ done
 # Caminhos absolutos: o PATH do systemd do usuário não inclui ~/.local/bin.
 kitty=$(command -v kitty) || { echo 'Falta: kitty' >&2; exit 1; }
 browser=$(command -v helium) || { echo 'Falta: helium' >&2; exit 1; }
+# Herdr é opcional: o bootstrap não o instala.
+herdr=$(command -v herdr-app) || echo 'AVISO: herdr-app não encontrado; Meta+I só funciona depois de instalar e rodar de novo.' >&2
 command -v systemd-run >/dev/null || { echo 'Falta: systemd-run' >&2; exit 1; }
 busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count >/dev/null
 busctl --user introspect org.kde.plasmashell /PlasmaShell >/dev/null
@@ -23,16 +25,16 @@ mkdir -p "$backup"
 for file in kwinrc kglobalshortcutsrc plasma-org.kde.plasma.desktop-appletsrc; do
     [[ ! -e $HOME/.config/$file ]] || cp -a "$HOME/.config/$file" "$backup/"
 done
-for name in workspace-move-follow app-launch-shortcuts; do
+for name in workspace-move-follow app-launch-shortcuts backlight-rescale; do
     target="$HOME/.local/share/kwin/scripts/$name"
     if [[ -e $target ]]; then mkdir -p "$backup/scripts"; cp -a "$target" "$backup/scripts/"; fi
     mkdir -p "$target"
     cp -a "$dir/kwin/scripts/$name/." "$target/"
 done
 mkdir -p "$HOME/.config/systemd/user" "$backup/systemd"
-for name in shortcut-kitty.service shortcut-helium.service; do
+for name in shortcut-kitty.service shortcut-helium.service shortcut-herdr.service; do
     [[ ! -e $HOME/.config/systemd/user/$name ]] || cp -a "$HOME/.config/systemd/user/$name" "$backup/systemd/"
-    sed -e "s|@KITTY@|$kitty|" -e "s|@BROWSER@|$browser|" "$dir/systemd/user/$name.in" >"$HOME/.config/systemd/user/$name"
+    sed -e "s|@KITTY@|$kitty|" -e "s|@BROWSER@|$browser|" -e "s|@HERDR@|$herdr|" "$dir/systemd/user/$name.in" >"$HOME/.config/systemd/user/$name"
 done
 # Unit antiga do Chrome não faz mais parte do perfil.
 if [[ -e $HOME/.config/systemd/user/shortcut-chrome.service ]]; then
@@ -48,7 +50,10 @@ kwriteconfig6 --file kwinrc --group Script-krohnkite --key screenGapBottom 20
 kwriteconfig6 --file kwinrc --group Script-krohnkite --key monocleMaximize --type bool false
 kwriteconfig6 --file kwinrc --group Script-krohnkite --key binaryTreeLayoutOrder 1
 kwriteconfig6 --file kwinrc --group Script-krohnkite --key tileLayoutOrder 11
-for plugin in krohnkite kwin4_effect_geometry_change wobblywindows workspace-move-follow app-launch-shortcuts; do
+# Foco segue o mouse (KWin) e o ponteiro segue o foco pelo teclado (Krohnkite).
+kwriteconfig6 --file kwinrc --group Script-krohnkite --key movePointerOnFocus --type bool true
+kwriteconfig6 --file kwinrc --group Windows --key FocusPolicy FocusFollowsMouse
+for plugin in krohnkite kwin4_effect_geometry_change wobblywindows workspace-move-follow app-launch-shortcuts backlight-rescale; do
     kwriteconfig6 --file kwinrc --group Plugins --key "${plugin}Enabled" --type bool true
 done
 kwriteconfig6 --file kwinrc --group Plugins --key maxpaddEnabled --type bool false
@@ -60,14 +65,14 @@ if [[ $(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting isScri
     busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s krohnkite >/dev/null
 fi
 busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadDeclarativeScript ss "$HOME/.local/share/kwin/scripts/krohnkite/contents/ui/main.qml" krohnkite >/dev/null
-for name in workspace-move-follow app-launch-shortcuts; do
+for name in workspace-move-follow app-launch-shortcuts backlight-rescale; do
     if [[ $(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting isScriptLoaded s "$name") == 'b true' ]]; then
         busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s "$name" >/dev/null
     fi
     busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$HOME/.local/share/kwin/scripts/$name/contents/code/main.js" "$name" >/dev/null
 done
 busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting start
-for name in krohnkite workspace-move-follow app-launch-shortcuts; do
+for name in krohnkite workspace-move-follow app-launch-shortcuts backlight-rescale; do
     [[ $(busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting isScriptLoaded s "$name") == 'b true' ]] || { echo "Script não carregado: $name" >&2; exit 1; }
 done
 busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects loadEffect s kwin4_effect_geometry_change >/dev/null
@@ -95,6 +100,7 @@ shortcut 4 kwin 'Edit Tiles' kwin 'Alternar Editor de Blocos' 0
 shortcut 4 kwin KrohnkiteTileLayout kwin 'Krohnkite: Select Layout - Tile' 0
 shortcut 4 kwin KrohnkiteToggleFloat kwin 'Krohnkite: Toggle Float' 0
 shortcut 4 kwin KrohnkiteDecrease kwin 'Krohnkite: Decrease' 0
+shortcut 4 kwin KrohnkiteSetMaster kwin 'Krohnkite: Set master' 0
 shortcut 4 kwin KrohnkiteMonocleLayout kwin 'Krohnkite: Select Layout - Monocle' 1 268435526
 shortcut 4 kwin 'Show Desktop' kwin 'Espiar área de trabalho' 0
 shortcut 4 kwin 'Minimize desktop windows' kwin 'Minimize desktop windows' 1 268435524
@@ -113,8 +119,14 @@ for n in {1..10}; do
 done
 shortcut 4 kwin 'Window Close' kwin 'Fechar janela' 2 150994995 268435537
 shortcut 4 org.kde.krunner.desktop _launch KRunner KRunner 5 150994993 134217760 16777362 268435488 16777250
-shortcut 4 kwin 'Open Kitty window' kwin 'Open Kitty window' 1 268435540
+shortcut 4 kwin 'Open Kitty window' kwin 'Open Kitty window' 2 285212676 285212677
 shortcut 4 kwin 'Open Helium window' kwin 'Open Helium window' 1 268435522
+# Meta+I para o Herdr e Meta+S para o Spectacle (Print, Meta+S): Configurações vão para
+# Meta+Shift+S e o Krohnkite Increase fica sem atalho.
+shortcut 4 systemsettings.desktop _launch 'Configurações do sistema' 'Configurações do sistema' 1 301989971
+shortcut 4 org.kde.spectacle.desktop _launch Spectacle Spectacle 2 16777225 268435539
+shortcut 4 kwin KrohnkiteIncrease kwin 'Krohnkite: Increase' 0
+shortcut 4 kwin 'Open Herdr' kwin 'Open Herdr' 1 268435529
 shortcut 4 ksmserver 'Log Out' 'Gerenciamento de sessões' 'Mostrar tela para encerrar sessão' 2 218103815 268435544
 
 logo=$(. /etc/os-release; echo "${LOGO:-start-here-kde}")

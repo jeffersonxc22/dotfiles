@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Atalhos do Claude e das Configurações do Sistema + regra KWin de foco.
 #   Meta+C  abre/foca o app Claude
-#   Meta+I  quick entry (prompt) do Claude, vindo para frente
-#   Meta+S  Configurações do Sistema (padrão do Plasma era Meta+I)
+#   Meta+Shift+S  Configurações do Sistema (Meta+I é do Herdr e Meta+S do Spectacle, em apply.sh)
 set -euo pipefail
 if [[ ${1:-} != --apply || $# != 1 ]]; then
     echo 'Uso: ./plasma/claude-shortcuts.sh --apply (sessão Plasma ativa)'
@@ -19,10 +18,10 @@ echo "Backup: $backup"
 
 shortcut() { busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel setForeignShortcut asai "$@" >/dev/null; }
 META=$((0x10000000))
-META_C=$((META + 0x43)); META_I=$((META + 0x49)); META_S=$((META + 0x53))
+META_C=$((META + 0x43)); META_SHIFT_S=$((META + 0x02000000 + 0x53))
 
-# 1) Libera Meta+I: Configurações -> Meta+S e Krohnkite Increase sem atalho.
-shortcut 4 systemsettings.desktop _launch 'Configurações do sistema' 'Configurações do sistema' 1 "$META_S"
+# 1) Meta+I é do Herdr e Meta+S do Spectacle (apply.sh): Configurações -> Meta+Shift+S e Krohnkite Increase sem atalho.
+shortcut 4 systemsettings.desktop _launch 'Configurações do sistema' 'Configurações do sistema' 1 "$META_SHIFT_S"
 shortcut 4 kwin KrohnkiteIncrease kwin 'Krohnkite: Increase' 0
 
 # 2) Meta+C abre/foca o app. Atalho em .desktop sem X-KDE-Shortcuts é ignorado
@@ -41,18 +40,7 @@ busctl --user call "${S[@]}" loadScript ss "$target/contents/code/main.js" app-l
 busctl --user call "${S[@]}" start
 shortcut 4 kwin 'Open Claude' kwin 'Open Claude' 1 "$META_C"
 
-# 3) Meta+I no atalho de quick entry que o Claude registrou pelo portal.
-qe_id=$(awk -F= '/^\[com\.anthropic\.Claude\]/{s=1;next} /^\[/{s=0} s && $1 !~ /^_k_/ && $1 != "" {print $1; exit}' "$cfg/kglobalshortcutsrc")
-if [[ -n $qe_id ]]; then
-    qe_name=$(awk -F= -v id="$qe_id" '$1==id{n=split($0,a,","); print a[n]; exit}' "$cfg/kglobalshortcutsrc")
-    shortcut 4 com.anthropic.Claude "$qe_id" Claude "${qe_name:-Claude quick entry}" 1 "$META_I"
-    echo "Quick entry ($qe_id) -> Meta+I"
-else
-    echo 'AVISO: atalho de quick entry do Claude não encontrado. Abra o Claude e ative o' >&2
-    echo '       atalho de quick entry nas configurações dele; depois rode este script de novo.' >&2
-fi
-
-# 4) Regra KWin: janelas do Claude ignoram a prevenção de roubo de foco
+# 3) Regra KWin: janelas do Claude ignoram a prevenção de roubo de foco
 #    (no Wayland o atalho via portal não traz token de ativação -> abria atrás).
 rule=claude-focus
 rules=$(kreadconfig6 --file kwinrulesrc --group General --key rules)
@@ -71,5 +59,4 @@ kwriteconfig6 --file kwinrulesrc --group General --key rules "$rules"
 kwriteconfig6 --file kwinrulesrc --group General --key count "$count"
 busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure
 
-echo 'Pronto: Meta+C (Claude), Meta+I (quick entry), Meta+S (Configurações).'
-echo 'Se o Meta+I não responder, feche o Claude por completo (bandeja > Sair) e abra de novo.'
+echo 'Pronto: Meta+C (Claude), Meta+Shift+S (Configurações).'
