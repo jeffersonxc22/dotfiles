@@ -66,7 +66,7 @@ Abra o Konsole e rode:
 
 ```sh
 sudo dnf install -y git
-git clone https://github.com/jeffersonxc22/dotfiles.git ~/.dotfiles && cd ~/.dotfiles
+git clone https://github.com/jeffersonxc22/dotfiles.git ~/Áreas/dotfiles && cd ~/Áreas/dotfiles
 ./bootstrap/install.sh
 ```
 
@@ -113,7 +113,7 @@ etapas já feitas são puladas. Casos comuns:
    antes de reiniciar.
 2. Confira `bootstrap/verify.log`: o ideal é 0 FAIL.
 3. Ative o keyd (o install só cria o link, de propósito): `sudo systemctl enable --now keyd`.
-4. Coloque o vault do Hivemind em `~/Áreas/Documentos/hivemind` (`gh repo clone jeffersonxc22/hivemind ~/Áreas/Documentos/hivemind`).
+4. Coloque o vault do Hivemind em `~/Projetos/IA/hivemind` (`gh repo clone jeffersonxc22/hivemind ~/Projetos/IA/hivemind`).
 5. Para atualizar o kitty ou o Slack no futuro, rode o script de novo, ou só
    `./bootstrap/kitty-official.sh`.
 
@@ -129,7 +129,7 @@ todos os aspectos do tema do host.
 
 ```sh
 sudo apt install -y git
-git clone https://github.com/jeffersonxc22/dotfiles.git ~/dotfiles && cd ~/dotfiles
+git clone https://github.com/jeffersonxc22/dotfiles.git ~/Áreas/dotfiles && cd ~/Áreas/dotfiles
 ./bootstrap/install.sh
 ```
 
