@@ -2,7 +2,7 @@
 # Perfil visual: estilo Layan (Kvantum, decoração Aurorae, tema Plasma) com as
 # cores oficiais Catppuccin Mocha + Sapphire, sem blur e sem transparência,
 # ícones Slot-Dark-Icons (bandeja Papirus), cursor Catppuccin, fontes Inter e
-# Cascadia, papel de parede (appearance/wallpaper.jpg) na área de trabalho e no bloqueio,
+# JetBrainsMono, papel de parede (appearance/wallpaper.jpg) na área de trabalho e no bloqueio,
 # propagado para KDE, GTK, kitty e Flatpak. Também põe o pager à direita,
 # logo antes da bandeja. É a única fonte da aparência.
 #
@@ -53,7 +53,7 @@ for key in font menuFont toolBarFont taskbarFont; do
 done
 kwriteconfig6 --file kwinrc --group WM --key activeFont "$ui_font"
 kwriteconfig6 --file kdeglobals --group General --key smallestReadableFont "Inter,8,-1,5,50,0,0,0,0,0"
-kwriteconfig6 --file kdeglobals --group General --key fixed "Cascadia Mono NF,10,-1,5,50,0,0,0,0,0"
+kwriteconfig6 --file kdeglobals --group General --key fixed "JetBrainsMono Nerd Font,10,-1,5,50,0,0,0,0,0"
 
 echo "== Tema Plasma Layan seguindo o esquema Catppuccin"
 pt="$HOME/.local/share/plasma/desktoptheme/Layan"
@@ -71,59 +71,14 @@ for effect in blur contrast; do
 done
 busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
 
-echo "== Ícones Slot-Dark-Icons (L4ki/Slot-Plasma-Themes)"
-icons_commit=ac0382d7bf096d4e061934691cd5f4543b02aac4
-slot_src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/src/Slot-Plasma-Themes"
-if [[ ! -d $slot_src/.git ]]; then
-    git clone --quiet --filter=blob:none --no-checkout https://github.com/L4ki/Slot-Plasma-Themes "$slot_src"
-fi
-git -C "$slot_src" sparse-checkout set "Slot Icons Themes/Slot-Dark-Icons"
-git -C "$slot_src" fetch --quiet origin "$icons_commit" 2>/dev/null || true
-git -C "$slot_src" checkout --quiet "$icons_commit"
-icons_dst="$HOME/.local/share/icons/Slot-Dark-Icons"
-if [[ -e $icons_dst ]]; then save "$icons_dst"; rm -rf "$icons_dst"; fi
-mkdir -p "$(dirname "$icons_dst")"
-cp -a "$slot_src/Slot Icons Themes/Slot-Dark-Icons" "$icons_dst"
-gtk-update-icon-cache -f -t "$icons_dst" >/dev/null 2>&1 || true
-# Bandeja com os ícones de painel do Papirus-Dark (arredondados); o resto
-# herda do Slot-Dark-Icons. Os diretórios são links para o Papirus do dnf.
+# Download de ícones e cursor é comum a todos os desktops: theme/assets.sh.
+BACKUP="$backup" "$repo/theme/assets.sh"
 icon_theme=Slot-Dark-Tray
-tray="$HOME/.local/share/icons/$icon_theme"
-papirus=/usr/share/icons/Papirus-Dark
-if [[ -d $papirus/22x22/panel ]]; then
-    mkdir -p "$tray"
-    dirs=()
-    for size in 16 22 24; do
-        [[ -d $papirus/${size}x${size}/panel ]] || continue
-        mkdir -p "$tray/${size}x${size}"
-        ln -sfn "$papirus/${size}x${size}/panel" "$tray/${size}x${size}/panel"
-        dirs+=("${size}x${size}/panel")
-    done
-    {
-        printf '[Icon Theme]\nName=%s\nComment=Slot-Dark-Icons com bandeja Papirus-Dark\n' "$icon_theme"
-        printf 'Inherits=Slot-Dark-Icons,Papirus-Dark,breeze-dark,breeze,hicolor\n'
-        printf 'Directories=%s\n' "$(IFS=,; echo "${dirs[*]}")"
-        for d in "${dirs[@]}"; do
-            printf '\n[%s]\nContext=Status\nSize=%s\nType=Fixed\n' "$d" "${d%%x*}"
-        done
-    } > "$tray/index.theme"
-else
-    echo "aviso: Papirus-Dark não instalado; bandeja fica com Slot/Breeze." >&2
-    icon_theme=Slot-Dark-Icons
-fi
+[[ -d $HOME/.local/share/icons/$icon_theme ]] || icon_theme=Slot-Dark-Icons
 changeicons="$(command -v plasma-changeicons || ls /usr/libexec/plasma-changeicons 2>/dev/null || true)"
 if [[ -n $changeicons ]]; then "$changeicons" "$icon_theme"; else kwriteconfig6 --file kdeglobals --group Icons --key Theme "$icon_theme"; fi
 
-echo "== Cursor Catppuccin Mocha Sapphire (catppuccin/cursors v2.0.0)"
 cursor=catppuccin-mocha-sapphire-cursors
-cursor_sha=33f47ba605bde24b5f5369bfa9575e06d507cc09db77bdefb06f873519cd011a
-if [[ ! -f $HOME/.local/share/icons/$cursor/index.theme ]]; then
-    tmpc="$(mktemp -d)"
-    curl -fsSL -o "$tmpc/c.zip" "https://github.com/catppuccin/cursors/releases/download/v2.0.0/$cursor.zip"
-    echo "$cursor_sha  $tmpc/c.zip" | sha256sum -c --quiet
-    unzip -q "$tmpc/c.zip" -d "$HOME/.local/share/icons/"
-    rm -rf "$tmpc"
-fi
 plasma-apply-cursortheme "$cursor" --size 24 || kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "$cursor"
 
 echo "== GTK, kitty e Flatpak"

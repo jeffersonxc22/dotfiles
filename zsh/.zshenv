@@ -19,3 +19,9 @@ if [[ -d $HOME/.local/share/mise/shims ]]; then
         *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;
     esac
 fi
+
+# Binários do usuário (hc do Herdr): o app do celular os chama por SSH não interativo.
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac

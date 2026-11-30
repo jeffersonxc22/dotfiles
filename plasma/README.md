@@ -16,7 +16,7 @@ toda a aparência.
 - https://github.com/peterfajdiga/kwin4_effect_geometry_change/releases/tag/v1.5
 
 Depois revise e execute `./plasma/apply.sh --apply`. Ele grava nas units o
-caminho de `kitty` e `helium` encontrado no seu PATH, e usa o
+caminho de `kitty` e `firefox` encontrado no seu PATH, e usa o
 `LOGO` de `/etc/os-release` como ícone do lançador (`PLASMA_LAUNCHER_ICON`
 sobrescreve). O script cria um backup
 em `~/.local/state/dotfiles/`, instala os scripts e serviços deste diretório,
@@ -32,7 +32,7 @@ precisar de ajustes. Meta+1…9 e Meta+0 mudam de espaço; acrescentar Shift mov
 a janela ativa e acompanha a janela. Meta sozinho abre KRunner; Meta+Espaço
 também. Meta+Q fecha a janela, Meta+Enter abre Kitty
 (o Set master do Krohnkite fica sem atalho), Meta+B abre uma nova janela
-do Helium, Meta+I abre o Herdr (`herdr-app`, opcional) e Meta+X abre a tela de sessão. Meta+E e Meta+L dependem dos atalhos
+do Firefox, Meta+I abre o Herdr (`herdr-app`, opcional) e Meta+X abre a tela de sessão. Meta+E e Meta+L dependem dos atalhos
 existentes do KDE. O possível conflito de Meta+L com foco do Krohnkite deve ser
 verificado em cada instalação. Alt+F4 e Ctrl+Alt+Del são preservados.
 

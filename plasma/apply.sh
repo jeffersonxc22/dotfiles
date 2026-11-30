@@ -14,7 +14,7 @@ for pkg in "$HOME/.local/share/kwin/scripts/krohnkite" "$HOME/.local/share/kwin/
 done
 # Caminhos absolutos: o PATH do systemd do usuário não inclui ~/.local/bin.
 kitty=$(command -v kitty) || { echo 'Falta: kitty' >&2; exit 1; }
-browser=$(command -v helium) || { echo 'Falta: helium' >&2; exit 1; }
+browser=$(command -v firefox) || { echo 'Falta: firefox' >&2; exit 1; }
 # Herdr é opcional: o bootstrap não o instala.
 herdr=$(command -v herdr-app) || echo 'AVISO: herdr-app não encontrado; Meta+I só funciona depois de instalar e rodar de novo.' >&2
 command -v systemd-run >/dev/null || { echo 'Falta: systemd-run' >&2; exit 1; }
@@ -32,15 +32,14 @@ for name in workspace-move-follow app-launch-shortcuts backlight-rescale; do
     cp -a "$dir/kwin/scripts/$name/." "$target/"
 done
 mkdir -p "$HOME/.config/systemd/user" "$backup/systemd"
-for name in shortcut-kitty.service shortcut-helium.service shortcut-herdr.service; do
+for name in shortcut-kitty.service shortcut-browser.service shortcut-herdr.service; do
     [[ ! -e $HOME/.config/systemd/user/$name ]] || cp -a "$HOME/.config/systemd/user/$name" "$backup/systemd/"
     sed -e "s|@KITTY@|$kitty|" -e "s|@BROWSER@|$browser|" -e "s|@HERDR@|$herdr|" "$dir/systemd/user/$name.in" >"$HOME/.config/systemd/user/$name"
 done
-# Unit antiga do Chrome não faz mais parte do perfil.
-if [[ -e $HOME/.config/systemd/user/shortcut-chrome.service ]]; then
-    mkdir -p "$backup/systemd"
-    mv "$HOME/.config/systemd/user/shortcut-chrome.service" "$backup/systemd/"
-fi
+# Units antigas (uma por navegador) deram lugar a shortcut-browser.service.
+for old in shortcut-chrome.service shortcut-helium.service; do
+    [[ ! -e $HOME/.config/systemd/user/$old ]] || mv "$HOME/.config/systemd/user/$old" "$backup/systemd/"
+done
 echo "Backup: $backup"
 systemctl --user daemon-reload
 for key in screenGapLeft screenGapRight screenGapTop screenGapBetween; do
@@ -120,7 +119,8 @@ done
 shortcut 4 kwin 'Window Close' kwin 'Fechar janela' 2 150994995 268435537
 shortcut 4 org.kde.krunner.desktop _launch KRunner KRunner 5 150994993 134217760 16777362 268435488 16777250
 shortcut 4 kwin 'Open Kitty window' kwin 'Open Kitty window' 2 285212676 285212677
-shortcut 4 kwin 'Open Helium window' kwin 'Open Helium window' 1 268435522
+shortcut 4 kwin 'Open Helium window' kwin 'Open Helium window' 0 # nome antigo: libera o Meta+B
+shortcut 4 kwin 'Open browser window' kwin 'Open browser window' 1 268435522
 # Meta+I para o Herdr e Meta+S para o Spectacle (Print, Meta+S): Configurações vão para
 # Meta+Shift+S e o Krohnkite Increase fica sem atalho.
 shortcut 4 systemsettings.desktop _launch 'Configurações do sistema' 'Configurações do sistema' 1 301989971

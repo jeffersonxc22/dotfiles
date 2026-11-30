@@ -1,0 +1,8 @@
+# Só Pop!_OS (COSMIC). O apt falha se um nome não existir: corrija aqui.
+# Contêineres: Docker pelo repositório oficial (pop.sh), não por esta lista.
+
+# Fontes
+fonts-inter
+
+# Tema (bandeja do Slot-Dark-Tray)
+papirus-icon-theme

@@ -1,5 +1,5 @@
 [Unit]
-Description=Open a Helium window from a keyboard shortcut
+Description=Open a browser window from a keyboard shortcut
 
 [Service]
 Type=oneshot

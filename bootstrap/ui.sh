@@ -28,15 +28,15 @@ _ui_hue() { local c=(${_ui_rainbow[$((($1 - 1) % ${#_ui_rainbow[@]}))]}); _rgb "
 
 ui_banner() { # ui_banner <total de etapas>
     _ui_total=$1
-    local NAME='' VERSION_ID='' VARIANT='' PRETTY_NAME=''
+    local ID='' NAME='' VERSION_ID='' VARIANT='' PRETTY_NAME=''
     # shellcheck disable=SC1091
     . /etc/os-release 2>/dev/null || true
     local distro="${NAME% Linux} ${VERSION_ID}" # "Fedora 44": acompanha cada nova versão
-    local variant="${VARIANT:-KDE Plasma}"
+    local variant="${VARIANT:-${XDG_CURRENT_DESKTOP:-desktop}}"
     variant="${variant%% Desktop*}" # "KDE Plasma Desktop Edition" → "KDE Plasma"
     # Logo Fedora do fastfetch (src/logo/ascii/f/fedora.txt): $1 = círculo azul,
     # $2 = "f" branco. fastfetch: MIT License, Copyright (c) 2021-2023 Linus Dierheimer.
-    local logo
+    local logo i
     mapfile -t logo <<'LOGO'
              .',;::::;,'.
          .';:cccccccccccc:;,.
@@ -60,11 +60,17 @@ ccccccccccccccccccccccccccccc:'.
 LOGO
     local info=([5]="${_sapph}󰣛  ${distro}${_rst}"
         [6]="${_mauve}dotfiles${_rst} ${_ovl}·${_rst} ${_text}${variant} do zero${_rst}"
-        [8]="${_peach}${_ui_total} etapas${_rst} ${_ovl}· dnf · tema · programas · PARA${_rst}"
+        [8]="${_peach}${_ui_total} etapas${_rst} ${_ovl}· $(command -v dnf >/dev/null && echo dnf || echo apt) · tema · programas · PARA${_rst}"
         [9]="${_green}idempotente${_rst} ${_ovl}· rode de novo: o feito é pulado${_rst}"
         [11]="${_ovl}${PRETTY_NAME:-Linux}${_rst}")
+    if [[ $ID != fedora ]]; then # só o Fedora tem logo desenhado
+        echo
+        for i in 5 6 8 9 11; do printf '  %s\n' "${info[i]}"; done
+        printf '  %s%s%s\n' "$_ovl" "$_ui_rule" "$_rst"
+        return
+    fi
     # Cores oficiais do logo: azul Fedora #51A2DA e "f" branco.
-    local i n=${#logo[@]} blue white line plain
+    local n=${#logo[@]} blue white line plain
     blue=$(_rgb 81 162 218) white=$(_rgb 255 255 255)
     echo
     for ((i = 0; i < n; i++)); do

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Home no método PARA: só Projetos, Áreas, Recursos e Arquivados.
 # As pastas pessoais padrão (Downloads, Imagens, Músicas, Vídeos...) ficam
-# dentro de Recursos; a Área de trabalho e o Público ficam em Projetos e
-# Documentos em Áreas/Documentos. Fora delas só existem as quatro pastas PARA.
+# dentro de Recursos; o Público fica em Projetos; a Área de trabalho (uso
+# contínuo) e Documentos ficam em Áreas. Fora delas só existem as quatro pastas PARA.
 # Pastas ocultas (.config, .local...) não são tocadas.
 #
 # Uso: ./bootstrap/para.sh   (idempotente; nunca move nem apaga conteúdo)
@@ -12,14 +12,14 @@ cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/xdg-metadata-$(date +%Y%m%d%H%M%S)"
 mkdir -p "$cfg"
 mkdir -p "$HOME"/{Projetos,Áreas,Recursos,Arquivados}
-mkdir -p "$HOME/Projetos/Desktop"
+mkdir -p "$HOME/Áreas/Desktop"
 mkdir -p "$HOME/Projetos/Público"
 mkdir -p "$HOME/Áreas/Documentos"
 mkdir -p "$HOME/Recursos"/{Downloads,Imagens,Músicas,Vídeos,Modelos}
 
 cat >"$cfg/user-dirs.dirs" <<'EOF'
 # Gerado por bootstrap/para.sh (método PARA).
-XDG_DESKTOP_DIR="$HOME/Projetos/Desktop"
+XDG_DESKTOP_DIR="$HOME/Áreas/Desktop"
 XDG_DOWNLOAD_DIR="$HOME/Recursos/Downloads"
 XDG_DOCUMENTS_DIR="$HOME/Áreas/Documentos"
 XDG_PROJECTS_DIR="$HOME/Projetos"
@@ -38,9 +38,19 @@ if command -v kwriteconfig6 >/dev/null; then
     kwriteconfig6 --file spectaclerc --group VideoSave --key videoSaveLocation "file://$HOME/Recursos/Downloads"
 fi
 
+# Barra lateral do Dolphin: os atalhos guardam o caminho fixo, não consultam o
+# user-dirs.dirs; reaponta cada pasta padrão para o lugar dela no PARA.
+places="${XDG_DATA_HOME:-$HOME/.local/share}/user-places.xbel"
+if [[ -f $places ]]; then
+    mkdir -p "$state"; cp -a "$places" "$state/"
+    for d in Áreas/Desktop Áreas/Documentos Recursos/{Downloads,Músicas,Imagens,Vídeos}; do
+        sed -i -E "s|href=\"file://$HOME/([^\"]*/)?${d##*/}/?\"|href=\"file://$HOME/$d\"|" "$places"
+    done
+fi
+
 # Nomes em inglês e em português, como o xdg-user-dirs cria em cada idioma.
 for d in Desktop Documents Downloads Music Pictures Public Templates Videos \
-    "Área de trabalho" Documentos Música Músicas Imagens Público Modelos Vídeos; do
+    "Área de trabalho" "Área de Trabalho" Documentos Música Músicas Imagens Público Modelos Vídeos; do
     [[ -d $HOME/$d && ! -L $HOME/$d ]] || continue
     # O KDE põe um .directory de metadados mesmo em pastas vazias; guarde-o em
     # vez de deixar a pasta fora do PARA (nunca apagar conteúdo do usuário).

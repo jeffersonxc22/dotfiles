@@ -1,0 +1,13 @@
+# Só Fedora KDE; ausentes no repositório são pulados (--skip-unavailable).
+# O kitty vem do instalador oficial: kitty-official.sh.
+
+# Fontes (a JetBrainsMono Nerd Font vem de common.sh)
+rsms-inter-fonts
+
+# KDE / tema
+papirus-icon-theme-dark
+kde-gtk-config
+kvantum
+
+# Contêineres (o toolkit NVIDIA/CDI é configurado por nvidia-container-toolkit.sh)
+podman

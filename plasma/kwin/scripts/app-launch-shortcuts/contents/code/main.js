@@ -7,8 +7,8 @@ registerShortcut("Open Kitty window", "Open Kitty window", "", function () {
     launch("shortcut-kitty.service");
 });
 
-registerShortcut("Open Helium window", "Open Helium window", "", function () {
-    launch("shortcut-helium.service");
+registerShortcut("Open browser window", "Open browser window", "", function () {
+    launch("shortcut-browser.service");
 });
 
 registerShortcut("Open Claude", "Open Claude", "", function () {

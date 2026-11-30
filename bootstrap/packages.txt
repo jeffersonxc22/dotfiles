@@ -1,7 +1,7 @@
-# Pacotes Fedora instalados por bootstrap/install.sh (um por linha).
-# Linhas em branco e começando com # são ignoradas; ausentes no repositório são pulados.
+# Pacotes com o mesmo nome no Fedora e no Pop!_OS (um por linha).
+# O que muda de nome ou só existe em uma distro fica em packages.<distro>.txt.
 
-# Shell e terminal (kitty vem do instalador oficial: kitty-official.sh)
+# Shell e terminal
 zsh
 fzf
 zoxide
@@ -22,15 +22,7 @@ gcc
 make
 python3
 
-# Fontes
-rsms-inter-fonts
-cascadia-mono-nf-fonts
 fontconfig
-
-# KDE / tema
-papirus-icon-theme-dark
-kde-gtk-config
-kvantum
 
 # Plugins zsh (zsh-plugins.sh liga /usr/share/<nome> em ~/.local/share/zsh/plugins)
 zsh-autosuggestions
@@ -39,6 +31,3 @@ zsh-syntax-highlighting
 # Utilitários usados pelos scripts e funções
 gh
 pciutils
-
-# Contêineres (o toolkit NVIDIA/CDI é configurado por nvidia-container-toolkit.sh)
-podman

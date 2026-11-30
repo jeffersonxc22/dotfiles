@@ -1,6 +1,8 @@
-# Dotfiles — Fedora KDE
+# Dotfiles — Fedora KDE e Pop!_OS COSMIC
 
-Configuração para Fedora com KDE Plasma 6: zsh, LazyVim, kitty, Starship, mise e Herdr.
+Configuração para duas máquinas: Fedora com KDE Plasma 6 e Pop!_OS com COSMIC.
+O que é comum (zsh, LazyVim, Starship, mise, git, fontes, keyd, ícones, cursor)
+vale para as duas; cada sistema tem só as suas particularidades.
 Cada diretório de configuração é um pacote GNU Stow; arquivos do KDE não são
 stowados. O histórico está na tag `pre-fedora-reorg`; o arquivo local
 `archive/pre-fedora-reorg.tar.gz` não é publicado, pois inclui estado de sessão
@@ -22,13 +24,29 @@ resolva o conflito antes de executar o Stow; o deploy não usa `--adopt`.
 
 | Pasta | Conteúdo |
 |---|---|
-| `zsh/ nvim/ kitty/ starship/ git/ mise/ fontconfig/` | pacotes Stow para `$HOME` |
-| `keyd/` | pacote Stow para `/etc` (ver `keyd/README.md`) |
-| `plasma/` | perfil KDE: `prereqs.sh`, `theme.sh`, `apply.sh`, `monitors.sh` |
-| `theme/` | GTK, kitty, Flatpak, cursor e tela de login |
-| `bootstrap/` | `install.sh` (orquestra tudo, com a interface de `ui.sh`), `packages.txt`, `drivers.sh`, `nvidia-container-toolkit.sh`, `kitty-official.sh`, `keyd.sh`, `para.sh`, `verify.sh` |
+| `zsh/ nvim/ starship/ git/ mise/ fontconfig/` | comum: pacotes Stow para `$HOME` |
+| `keyd/` | comum: pacote Stow para `/etc` (ver `keyd/README.md`) |
+| `theme/assets.sh` | comum: baixa os ícones Slot (bandeja Papirus) e o cursor Catppuccin |
+| `kitty/` | Fedora: pacote Stow do terminal (no Pop!_OS o terminal é o do COSMIC) |
+| `plasma/` | Fedora: perfil KDE (`prereqs.sh`, `theme.sh`, `apply.sh`, `monitors.sh`) |
+| `theme/` (resto) | Fedora: GTK, kitty, Flatpak e tela de login seguindo o KDE |
+| `cosmic/` | Pop!_OS: pacote Stow de `~/.config/cosmic` (ver `cosmic/README.md`) |
+| `bootstrap/` | `install.sh` escolhe `fedora.sh` ou `pop.sh` pelo `/etc/os-release`; `common.sh` tem as etapas iguais; `verify.sh` confere o comum e chama `verify.<distro>.sh` |
 
-Para adicionar um pacote, acrescente uma linha em `bootstrap/packages.txt`.
+| | Fedora | Pop!_OS |
+|---|---|---|
+| Desktop | KDE Plasma 6 (Layan, Krohnkite) | COSMIC (Catppuccin oficial) |
+| Terminal | kitty oficial | COSMIC Terminal |
+| Driver NVIDIA | `drivers.sh` (akmod, RPM Fusion) | já vem na ISO |
+| Pacotes | dnf, COPR | apt, repositórios oficiais |
+| Contêineres | Podman + NVIDIA via CDI (`podman-gpu`) | Docker oficial + runtime NVIDIA (`docker run --gpus all`) |
+| Navegadores | Firefox (padrão) e Chrome | Firefox (padrão) e Chrome |
+| Leitor de PDF | o do KDE | JoPDF (.deb do site), definido como padrão |
+
+O `./deploy.sh` aplica os pacotes comuns e soma `kitty` no Fedora ou `cosmic` no Pop!_OS.
+
+Para adicionar um pacote, acrescente uma linha em `bootstrap/packages.txt` (mesmo nome
+nas duas distros) ou em `bootstrap/packages.<distro>.txt`.
 
 ## Guia de instalação (Fedora KDE do zero)
 
@@ -61,7 +79,7 @@ fabricante ou, quando não há rpm, o instalador do próprio projeto.
 | 1 | dnf paralelo | `max_parallel_downloads=20` |
 | 2 | Atualização | `dnf upgrade --refresh` |
 | 3 | Sistema | RPM Fusion, openh264, ffmpeg completo, `@multimedia`, vídeo Intel, `akmod-nvidia` (open) com confirmação |
-| 4 | Pacotes | `bootstrap/packages.txt`: zsh, zoxide, fzf, eza, stow, neovim, bat, ripgrep, fd, podman… |
+| 4 | Pacotes | `bootstrap/packages.txt` + `packages.fedora.txt`: zsh, zoxide, fzf, eza, stow, neovim, bat, ripgrep, fd, podman… |
 | 5 | NVIDIA/Podman | NVIDIA Container Toolkit pelo repositório oficial e CDI (`nvidia.com/gpu=all`); só roda se houver GPU e driver NVIDIA |
 | 6 | mise e starship | mise pelo COPR oficial `jdxcode/mise`; starship pelo instalador oficial |
 | 7 | Shell | zsh como shell padrão |
@@ -71,9 +89,9 @@ fabricante ou, quando não há rpm, o instalador do próprio projeto.
 | 11 | Terminal | kitty oficial como terminal padrão, com cores seguindo o KDE |
 | 12 | Tema | Layan + Catppuccin Mocha Sapphire, Slot Icons com bandeja Papirus, cursor Catppuccin, GTK, Flatpak, papel de parede (`plasma/appearance/wallpaper.jpg`) na área de trabalho e no bloqueio |
 | 13 | Login | Plasma Login Manager com o mesmo esquema, fontes, ícones, cursor e papel de parede |
-| 14 | Programas | Helium (navegador padrão, COPR `imput/helium`), Slack (.rpm oficial), Claude Code (repositório dnf oficial); Chrome removido |
+| 14 | Programas | Firefox como navegador padrão, Chrome (.rpm oficial do Google), Slack (.rpm oficial), Claude Code (repositório dnf oficial) |
 | 15 | Plasma | keyd (teclados Logitech), 10 áreas de trabalho, tiling Krohnkite, atalhos do KWin, efeitos e painel; monitores (DP-1 primária, notebook desligada) |
-| 16 | Home PARA | só `Projetos`, `Áreas`, `Recursos`, `Arquivados`; Desktop e Público em `~/Projetos`, Documentos em `~/Áreas/Documentos` e Downloads/Imagens/Músicas/Vídeos/Modelos em `~/Recursos` |
+| 16 | Home PARA | só `Projetos`, `Áreas`, `Recursos`, `Arquivados`; Público em `~/Projetos`, Desktop e Documentos em `~/Áreas` e Downloads/Imagens/Músicas/Vídeos/Modelos em `~/Recursos` |
 | 17 | Conferência | `bootstrap/verify.sh`, com o resultado em `bootstrap/verify.log` |
 
 ### 4. Se algo falhar
@@ -99,6 +117,63 @@ O Neovim usa Catppuccin e tenta acompanhar as cores de `kdeglobals`; sem cores
 válidas usa Mocha. O kitty recebe cores do KDE por um serviço de usuário e usa
 paletas ANSI Catppuccin. Aplicativos Flatpak e libadwaita podem não respeitar
 todos os aspectos do tema do host.
+
+## Guia de instalação (Pop!_OS do zero)
+
+1. Instale o Pop!_OS pela ISO **NVIDIA** (o driver já vem pronto) e faça o primeiro login.
+2. No terminal:
+
+```sh
+sudo apt install -y git
+git clone https://github.com/jeffersonxc22/dotfiles.git ~/dotfiles && cd ~/dotfiles
+./bootstrap/install.sh
+```
+
+3. O `bootstrap/pop.sh` roda 13 etapas: atualização, pacotes (com os atalhos
+   `bat` e `fd` para `batcat` e `fdfind`), Docker com NVIDIA Container Toolkit, mise e
+   starship, zsh, fonte JetBrainsMono Nerd Font, Stow, ferramentas do mise, ícones,
+   cursor e tema Catppuccin, Firefox/Chrome/JoPDF/Slack/Claude Code/Claude Desktop, keyd, PARA e conferência.
+4. No fim ele lista o que aplicar uma vez pela tela de Configurações do COSMIC
+   (tema, ícones, terminal). Depois siga `cosmic/README.md` para trazer esses
+   arquivos para o repositório.
+
+Ainda não validado numa instalação real: só os nomes de pacote e os
+repositórios foram conferidos fora do Pop!_OS.
+
+## Atalhos (mesmas teclas nos dois sistemas)
+
+No Fedora quem aplica é `plasma/apply.sh` (e `plasma/claude-shortcuts.sh`). No
+Pop!_OS os atalhos ficam em
+`~/.config/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom`, ajustados
+uma vez em Configurações → Teclado → Atalhos e depois guardados em `cosmic/`.
+"Padrão" = já vem assim no COSMIC; "remapear" = trocar o padrão pela ação indicada.
+
+| Tecla | O que faz | Plasma (Fedora) | COSMIC (Pop!_OS) |
+|---|---|---|---|
+| Meta+1…9 | ir para a área de trabalho | KWin | padrão |
+| Meta+0 | ir para a área 10 | KWin | remapear: `Workspace(0)` (padrão é "última área") |
+| Meta+Shift+1…9 | mover a janela e seguir | script `workspace-move-follow` | padrão (`MoveToWorkspace`) |
+| Meta+Shift+0 | mover para a área 10 e seguir | script `workspace-move-follow` | remapear: `MoveToWorkspace(0)` |
+| Meta | lançador | KRunner | padrão (Lançador) |
+| Meta+Espaço | lançador | KRunner | remapear: `System(Launcher)` (padrão troca o layout de teclado) |
+| Meta+Q, Alt+F4 | fechar a janela | KWin | padrão |
+| Meta+Enter | terminal | kitty | remapear: `System(Terminal)` (padrão é Meta+T) |
+| Meta+B | navegador | Firefox | padrão (navegador padrão = Firefox) |
+| Meta+F | janela ocupa a área toda, mantendo os gaps (não é tela cheia) | Monocle do Krohnkite | remapear: `Maximize` (padrão abre Arquivos; Maximizar vem em Meta+M) |
+| Meta+E | arquivos | Dolphin (padrão do KDE) | remapear: `System(HomeFolder)` |
+| Meta+D | minimizar as janelas da área atual | KWin | sem equivalente confirmado |
+| Meta+I | Herdr | unit `shortcut-herdr` | atalho personalizado: `herdr-app` |
+| Meta+C | Claude | `claude-shortcuts.sh` | atalho personalizado: `claude-desktop` |
+| Meta+S, Print | captura de tela | Spectacle | Print é padrão; Meta+S remapear: `System(Screenshot)` (padrão empilha janelas) |
+| Meta+Shift+S | configurações | Configurações do Sistema | atalho personalizado: `cosmic-settings` |
+| Meta+X | tela de encerrar sessão | KDE | remapear: `System(LogOut)` (padrão troca janelas; sair vem em Meta+Shift+Esc) |
+| Meta+L | bloquear a tela | padrão do KDE | remapear: `System(LockScreen)` (padrão é foco à direita; bloquear vem em Meta+Esc) |
+
+Diferenças de janelas que não têm ajuste no COSMIC: o tiling divide a janela
+focada (não é o BTree balanceado do Krohnkite), a animação de encaixe é fixa em
+200 ms, não há wobbly windows, as áreas de trabalho ficam em uma fileira só e
+são dinâmicas (fixe as 10 para o Meta+1…0 funcionar) e o gap externo é igual
+nos quatro lados.
 
 ## NVIDIA Container Toolkit + Podman
 
