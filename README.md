@@ -41,8 +41,9 @@ resolva o conflito antes de executar o Stow; o deploy não usa `--adopt`.
 | Pacotes | dnf, COPR | apt, repositórios oficiais |
 | Contêineres | Podman + NVIDIA via CDI (`podman-gpu`) | Docker oficial + runtime NVIDIA (`docker run --gpus all`) |
 | Navegadores | Firefox (padrão) e Chrome | Firefox (padrão) e Chrome |
-| Editores | (não instalados pelo script) | Antigravity IDE 2.x (.tar.gz oficial, editor de texto padrão) e `agy`; Cursor (apt oficial) e `cursor-agent` |
-| Leitor de PDF | o do KDE | JoPDF (.deb do site), definido como padrão |
+| Editores | Antigravity IDE 2.x (.tar.gz oficial, editor de texto padrão) e `agy`; Cursor (dnf oficial) e `cursor-agent` | os mesmos; Cursor pelo apt oficial |
+| Claude Desktop | sem pacote oficial para Fedora | apt oficial da Anthropic |
+| Leitor de PDF | o do KDE (JoPDF só tem .deb) | JoPDF (.deb do site), definido como padrão |
 
 O `./deploy.sh` aplica os pacotes comuns e soma `kitty` no Fedora ou `cosmic` no Pop!_OS.
 
@@ -90,7 +91,7 @@ fabricante ou, quando não há rpm, o instalador do próprio projeto.
 | 11 | Terminal | kitty oficial como terminal padrão, com cores seguindo o KDE |
 | 12 | Tema | Layan + Catppuccin Mocha Sapphire, Slot Icons com bandeja Papirus, cursor Catppuccin, GTK, Flatpak, papel de parede (`plasma/appearance/wallpaper.jpg`) na área de trabalho e no bloqueio |
 | 13 | Login | Plasma Login Manager com o mesmo esquema, fontes, ícones, cursor e papel de parede |
-| 14 | Programas | Firefox como navegador padrão, Chrome (.rpm oficial do Google), Slack (.rpm oficial), Claude Code (repositório dnf oficial) |
+| 14 | Programas | Firefox como navegador padrão, Chrome (.rpm oficial do Google), Slack (.rpm oficial), Claude Code (repositório dnf oficial), Antigravity IDE e CLI, Cursor (repositório dnf oficial) e Cursor CLI |
 | 15 | Plasma | keyd (teclados Logitech), 10 áreas de trabalho, tiling Krohnkite, atalhos do KWin, efeitos e painel; monitores (DP-1 primária, notebook desligada) |
 | 16 | Home PARA | só `Projetos`, `Áreas`, `Recursos`, `Arquivados`; Público em `~/Projetos`, Desktop e Documentos em `~/Áreas` e Downloads/Imagens/Músicas/Vídeos/Modelos em `~/Recursos` |
 | 17 | Conferência | `bootstrap/verify.sh`, com o resultado em `bootstrap/verify.log` |

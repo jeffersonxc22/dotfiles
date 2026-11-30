@@ -80,7 +80,7 @@ step 12 "Plasma: Layan, Krohnkite, Geometry Change e tema Catppuccin"
 step 13 "Tela de login"
 sudo "$repo/theme/greeter.sh"
 
-step 14 "Programas: Firefox (padrão), Chrome, Slack e Claude Code"
+step 14 "Programas: Firefox (padrão), Chrome, Slack, Claude Code, Antigravity e Cursor"
 default_browser_firefox
 # O .rpm oficial do Chrome já configura o repositório dnf do Google para atualizações.
 rpm -q google-chrome-stable >/dev/null 2>&1 \
@@ -91,6 +91,19 @@ if ! rpm -q slack >/dev/null 2>&1; then
         | grep -oE 'https://downloads\.slack-edge\.com/desktop-releases/linux/x64/[^"]+\.rpm' | head -1 || true)"
     if [[ -n $slack_rpm ]]; then sudo dnf install -y "$slack_rpm"
     else ui_warn "link do .rpm do Slack não encontrado; instale por https://slack.com/downloads/linux"; fi
+fi
+install_editors
+if ! rpm -q cursor >/dev/null 2>&1; then # repositório dnf oficial da Anysphere
+    sudo tee /etc/yum.repos.d/cursor.repo >/dev/null <<'EOF2'
+[cursor]
+name=Cursor
+baseurl=https://downloads.cursor.com/yumrepo
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://downloads.cursor.com/keys/anysphere.asc
+EOF2
+    sudo dnf install -y cursor
 fi
 if ! rpm -q claude-code >/dev/null 2>&1; then # repositório dnf oficial (code.claude.com/docs/en/setup)
     sudo tee /etc/yum.repos.d/claude-code.repo >/dev/null <<'EOF'

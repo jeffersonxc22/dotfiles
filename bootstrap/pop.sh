@@ -105,39 +105,7 @@ apt_repo claude-desktop https://downloads.claude.ai/keys/claude-code.asc "https:
 have_pkg claude-desktop || sudo apt-get install -y claude-desktop
 
 step 11 "Editores: Antigravity IDE e CLI, Cursor e Cursor CLI"
-# Antigravity IDE 2.x: no Linux o Google só publica o .tar.gz (o repositório apt parou na 1.x).
-# shortcut: a URL é versionada e não existe "latest"; para atualizar, troque ide_ver e o sha256 (antigravity.google/download).
-ide_ver=2.8.0-6733682917113856
-ide=/opt/antigravity-ide
-if [[ $(cat "$ide/.dotfiles-version" 2>/dev/null) != "$ide_ver" ]]; then
-    tmp="$(mktemp -d)"
-    curl -fsSL -o "$tmp/ide.tgz" "https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/$ide_ver/linux-x64/Antigravity%20IDE.tar.gz"
-    echo "7baa36baab285cb46101af958b8f7be6305458db9a44d8b3d0938d61f38597d7  $tmp/ide.tgz" | sha256sum -c --quiet
-    tar -xzf "$tmp/ide.tgz" -C "$tmp"
-    sudo rm -rf "$ide"
-    sudo mv "$tmp/Antigravity IDE" "$ide"
-    sudo chown -R root:root "$ide"
-    sudo chmod 4755 "$ide/chrome-sandbox" # sandbox do Electron: precisa de setuid root fora de um .deb
-    echo "$ide_ver" | sudo tee "$ide/.dotfiles-version" >/dev/null
-    sudo ln -sfn "$ide/bin/antigravity-ide" /usr/local/bin/antigravity-ide
-    sudo install -Dm644 "$ide/resources/app/resources/linux/code.png" /usr/share/pixmaps/antigravity-ide.png
-    sudo tee /usr/share/applications/antigravity-ide.desktop >/dev/null <<DESKTOP
-[Desktop Entry]
-Name=Antigravity IDE
-Comment=Editor de código do Google
-Exec=$ide/antigravity-ide %F
-Icon=antigravity-ide
-Type=Application
-StartupWMClass=antigravity-ide
-Categories=Development;IDE;TextEditor;
-MimeType=text/plain;inode/directory;
-DESKTOP
-    rm -rf "$tmp"
-fi
-[[ $(xdg-mime query default text/plain) == antigravity-ide.desktop ]] || xdg-mime default antigravity-ide.desktop text/plain
-# CLIs pelos instaladores oficiais (conferem checksum e instalam em ~/.local/bin).
-command -v agy >/dev/null || curl -fsSL https://antigravity.google/cli/install.sh | bash
-command -v cursor-agent >/dev/null || curl -fsSL https://cursor.com/install | bash
+install_editors
 # Cursor: repositório apt oficial da Anysphere.
 apt_repo cursor https://downloads.cursor.com/keys/anysphere.asc "https://downloads.cursor.com/aptrepo stable main"
 have_pkg cursor || sudo apt-get install -y cursor
