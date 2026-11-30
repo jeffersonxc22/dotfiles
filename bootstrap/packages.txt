@@ -30,4 +30,5 @@ zsh-syntax-highlighting
 
 # Utilitários usados pelos scripts e funções
 gh
+flatpak
 pciutils

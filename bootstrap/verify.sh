@@ -42,6 +42,7 @@ echo "## Programas"
 for c in firefox google-chrome slack claude; do check "cmd $c" command -v "$c"; done
 for c in antigravity-ide agy cursor cursor-agent; do check "cmd $c" command -v "$c"; done
 check "Antigravity IDE editor de texto padrão" bash -c '[[ $(xdg-mime query default text/plain) == antigravity-ide.desktop ]]'
+check "Obsidian (Flatpak)" flatpak info md.obsidian.Obsidian
 check "Firefox navegador padrão" bash -c '[[ $(xdg-settings get default-web-browser) == *firefox.desktop ]]'
 # shellcheck disable=SC1090
 [[ -r $repo/bootstrap/verify.$ID.sh ]] && source "$repo/bootstrap/verify.$ID.sh"

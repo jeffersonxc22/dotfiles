@@ -80,7 +80,7 @@ step 12 "Plasma: Layan, Krohnkite, Geometry Change e tema Catppuccin"
 step 13 "Tela de login"
 sudo "$repo/theme/greeter.sh"
 
-step 14 "Programas: Firefox (padrão), Chrome, Slack, Claude Code, Antigravity e Cursor"
+step 14 "Programas: Firefox (padrão), Chrome, Slack, Claude Code, Antigravity, Cursor e Obsidian"
 default_browser_firefox
 # O .rpm oficial do Chrome já configura o repositório dnf do Google para atualizações.
 rpm -q google-chrome-stable >/dev/null 2>&1 \
@@ -93,6 +93,7 @@ if ! rpm -q slack >/dev/null 2>&1; then
     else ui_warn "link do .rpm do Slack não encontrado; instale por https://slack.com/downloads/linux"; fi
 fi
 install_editors
+install_obsidian
 if ! rpm -q cursor >/dev/null 2>&1; then # repositório dnf oficial da Anysphere
     sudo tee /etc/yum.repos.d/cursor.repo >/dev/null <<'EOF2'
 [cursor]

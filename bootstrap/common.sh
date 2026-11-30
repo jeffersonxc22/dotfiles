@@ -60,6 +60,13 @@ DESKTOP
     command -v cursor-agent >/dev/null || curl -fsSL https://cursor.com/install | bash
 }
 
+install_obsidian() { # Flatpak do Flathub, verificado pela obsidian.md: igual nas duas distros e atualiza sozinho
+    flatpak info md.obsidian.Obsidian >/dev/null 2>&1 && return 0
+    # Remoto do usuário: o flathub de sistema do Fedora vem filtrado.
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user -y --noninteractive flathub md.obsidian.Obsidian
+}
+
 default_browser_firefox() { # o nome do .desktop muda entre distros
     local d
     for d in firefox.desktop org.mozilla.firefox.desktop; do
