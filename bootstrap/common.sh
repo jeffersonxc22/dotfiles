@@ -68,6 +68,13 @@ install_obsidian() { # Flatpak do Flathub, verificado pela obsidian.md: igual na
     flatpak install --user -y --noninteractive flathub md.obsidian.Obsidian
 }
 
+# orca_url <sufixo regex>: link do pacote do Orca (stablyai/orca) na release mais recente do GitHub.
+# shortcut: sai release quase todo dia, sem repositório apt/dnf nem checksum fixo; atualize pelo próprio app ou reinstalando.
+orca_url() {
+    curl -fsSL https://api.github.com/repos/stablyai/orca/releases/latest \
+        | grep -oE "https://[^\"]+/orca-ide[-_][^\"]*$1" | head -1
+}
+
 default_browser_firefox() { # o nome do .desktop muda entre distros
     local d
     for d in firefox.desktop org.mozilla.firefox.desktop; do

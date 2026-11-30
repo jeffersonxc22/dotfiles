@@ -104,9 +104,14 @@ have_pkg claude-code || sudo apt-get install -y claude-code
 apt_repo claude-desktop https://downloads.claude.ai/keys/claude-code.asc "https://downloads.claude.ai/claude-desktop/apt/stable stable main"
 have_pkg claude-desktop || sudo apt-get install -y claude-desktop
 
-step 11 "Editores: Antigravity IDE e CLI, Cursor e Cursor CLI, Obsidian"
+step 11 "Editores: Antigravity IDE e CLI, Cursor e Cursor CLI, Obsidian, Orca"
 install_editors
 install_obsidian
+if ! have_pkg orca-ide; then # .deb oficial das releases do GitHub
+    orca_deb="$(orca_url '_amd64\.deb')"
+    if [[ -n $orca_deb ]]; then deb_from "$orca_deb"
+    else ui_warn "pacote do Orca não encontrado; baixe em https://orca.dev/download"; fi
+fi
 # Cursor: repositório apt oficial da Anysphere.
 apt_repo cursor https://downloads.cursor.com/keys/anysphere.asc "https://downloads.cursor.com/aptrepo stable main"
 have_pkg cursor || sudo apt-get install -y cursor

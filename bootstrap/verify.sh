@@ -44,6 +44,7 @@ for c in antigravity-ide agy cursor cursor-agent; do check "cmd $c" command -v "
 for t in text/plain text/markdown application/json application/x-shellscript; do
     check "Antigravity IDE padrão para $t" bash -c '[[ $(xdg-mime query default "$1") == antigravity-ide.desktop ]]' _ "$t"
 done
+check "Orca (pacote orca-ide)" bash -c 'rpm -q orca-ide 2>/dev/null || dpkg -s orca-ide 2>/dev/null'
 check "Obsidian (Flatpak)" flatpak info md.obsidian.Obsidian
 check "Firefox navegador padrão" bash -c '[[ $(xdg-settings get default-web-browser) == *firefox.desktop ]]'
 # shellcheck disable=SC1090

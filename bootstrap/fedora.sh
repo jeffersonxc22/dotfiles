@@ -80,7 +80,7 @@ step 12 "Plasma: Layan, Krohnkite, Geometry Change e tema Catppuccin"
 step 13 "Tela de login"
 sudo "$repo/theme/greeter.sh"
 
-step 14 "Programas: Firefox (padrão), Chrome, Slack, Claude Code, Antigravity, Cursor e Obsidian"
+step 14 "Programas: Firefox (padrão), Chrome, Slack, Claude Code, Antigravity, Cursor, Obsidian e Orca"
 default_browser_firefox
 # O .rpm oficial do Chrome já configura o repositório dnf do Google para atualizações.
 rpm -q google-chrome-stable >/dev/null 2>&1 \
@@ -94,6 +94,11 @@ if ! rpm -q slack >/dev/null 2>&1; then
 fi
 install_editors
 install_obsidian
+if ! rpm -q orca-ide >/dev/null 2>&1; then # .rpm oficial das releases do GitHub
+    orca_rpm="$(orca_url '\.x86_64\.rpm')"
+    if [[ -n $orca_rpm ]]; then sudo dnf install -y "$orca_rpm"
+    else ui_warn "pacote do Orca não encontrado; baixe em https://orca.dev/download"; fi
+fi
 if ! rpm -q cursor >/dev/null 2>&1; then # repositório dnf oficial da Anysphere
     sudo tee /etc/yum.repos.d/cursor.repo >/dev/null <<'EOF2'
 [cursor]

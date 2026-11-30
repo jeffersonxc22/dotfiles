@@ -42,6 +42,7 @@ resolva o conflito antes de executar o Stow; o deploy não usa `--adopt`.
 | Contêineres | Podman + NVIDIA via CDI (`podman-gpu`) | Docker oficial + runtime NVIDIA (`docker run --gpus all`) |
 | Navegadores | Firefox (padrão) e Chrome | Firefox (padrão) e Chrome |
 | Editores | Antigravity IDE 2.x (.tar.gz oficial, editor de texto padrão) e `agy`; Cursor (dnf oficial) e `cursor-agent` | os mesmos; Cursor pelo apt oficial |
+| Orca | `.rpm` da release mais recente no GitHub | `.deb` da release mais recente no GitHub |
 | Obsidian | Flatpak do Flathub (verificado pela Obsidian) | o mesmo |
 | Claude Desktop | sem pacote oficial para Fedora | apt oficial da Anthropic |
 | Leitor de PDF | o do KDE (JoPDF só tem .deb) | JoPDF (.deb do site), definido como padrão |
@@ -92,7 +93,7 @@ fabricante ou, quando não há rpm, o instalador do próprio projeto.
 | 11 | Terminal | kitty oficial como terminal padrão, com cores seguindo o KDE |
 | 12 | Tema | Layan + Catppuccin Mocha Sapphire, Slot Icons com bandeja Papirus, cursor Catppuccin, GTK, Flatpak, papel de parede (`plasma/appearance/wallpaper.jpg`) na área de trabalho e no bloqueio |
 | 13 | Login | Plasma Login Manager com o mesmo esquema, fontes, ícones, cursor e papel de parede |
-| 14 | Programas | Firefox como navegador padrão, Chrome (.rpm oficial do Google), Slack (.rpm oficial), Claude Code (repositório dnf oficial), Antigravity IDE e CLI, Cursor (repositório dnf oficial), Cursor CLI e Obsidian (Flatpak) |
+| 14 | Programas | Firefox como navegador padrão, Chrome (.rpm oficial do Google), Slack (.rpm oficial), Claude Code (repositório dnf oficial), Antigravity IDE e CLI, Cursor (repositório dnf oficial), Cursor CLI, Obsidian (Flatpak) e Orca (.rpm das releases) |
 | 15 | Plasma | keyd (teclados Logitech), 10 áreas de trabalho, tiling Krohnkite, atalhos do KWin, efeitos e painel; monitores (DP-1 primária, notebook desligada) |
 | 16 | Home PARA | só `Projetos`, `Áreas`, `Recursos`, `Arquivados`; Público em `~/Projetos`, Desktop e Documentos em `~/Áreas` e Downloads/Imagens/Músicas/Vídeos/Modelos em `~/Recursos` |
 | 17 | Conferência | `bootstrap/verify.sh`, com o resultado em `bootstrap/verify.log` |
@@ -136,7 +137,7 @@ git clone https://github.com/jeffersonxc22/dotfiles.git ~/dotfiles && cd ~/dotfi
    `bat` e `fd` para `batcat` e `fdfind`), Docker com NVIDIA Container Toolkit, mise e
    starship, zsh, fonte JetBrainsMono Nerd Font, Stow, ferramentas do mise, ícones,
    cursor e tema Catppuccin, Firefox/Chrome/JoPDF/Slack/Claude Code/Claude Desktop,
-   Antigravity IDE e CLI, Cursor e Cursor CLI, Obsidian, keyd, PARA e conferência.
+   Antigravity IDE e CLI, Cursor e Cursor CLI, Obsidian, Orca, keyd, PARA e conferência.
 4. No fim ele lista o que aplicar uma vez pela tela de Configurações do COSMIC
    (tema, ícones, terminal). Depois siga `cosmic/README.md` para trazer esses
    arquivos para o repositório.
