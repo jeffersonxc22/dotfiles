@@ -6,6 +6,7 @@ check "cursor Catppuccin Mocha Sapphire" test -f "$HOME/.local/share/icons/catpp
 check "tema Catppuccin do COSMIC baixado" test -f "${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/src/catppuccin-cosmic/themes/cosmic-settings/catppuccin-mocha-sapphire+round.ron"
 check "pacote cosmic/ com configuração (cosmic/README.md)" test -d "$repo/cosmic/.config/cosmic"
 check "cmd claude-desktop" command -v claude-desktop
+for c in antigravity-ide agy cursor cursor-agent; do check "cmd $c" command -v "$c"; done
 check "cmd jopdf" bash -c 'dpkg -s jopdf >/dev/null'
 check "JoPDF leitor de PDF padrão" bash -c '[[ $(xdg-mime query default application/pdf) == jopdf.desktop ]]'
 echo "## Docker"

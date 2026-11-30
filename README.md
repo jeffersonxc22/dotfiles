@@ -41,6 +41,7 @@ resolva o conflito antes de executar o Stow; o deploy não usa `--adopt`.
 | Pacotes | dnf, COPR | apt, repositórios oficiais |
 | Contêineres | Podman + NVIDIA via CDI (`podman-gpu`) | Docker oficial + runtime NVIDIA (`docker run --gpus all`) |
 | Navegadores | Firefox (padrão) e Chrome | Firefox (padrão) e Chrome |
+| Editores | (não instalados pelo script) | Antigravity IDE 2.x (.tar.gz oficial) e `agy`; Cursor (apt oficial) e `cursor-agent` |
 | Leitor de PDF | o do KDE | JoPDF (.deb do site), definido como padrão |
 
 O `./deploy.sh` aplica os pacotes comuns e soma `kitty` no Fedora ou `cosmic` no Pop!_OS.
@@ -129,10 +130,11 @@ git clone https://github.com/jeffersonxc22/dotfiles.git ~/dotfiles && cd ~/dotfi
 ./bootstrap/install.sh
 ```
 
-3. O `bootstrap/pop.sh` roda 13 etapas: atualização, pacotes (com os atalhos
+3. O `bootstrap/pop.sh` roda 14 etapas: atualização, pacotes (com os atalhos
    `bat` e `fd` para `batcat` e `fdfind`), Docker com NVIDIA Container Toolkit, mise e
    starship, zsh, fonte JetBrainsMono Nerd Font, Stow, ferramentas do mise, ícones,
-   cursor e tema Catppuccin, Firefox/Chrome/JoPDF/Slack/Claude Code/Claude Desktop, keyd, PARA e conferência.
+   cursor e tema Catppuccin, Firefox/Chrome/JoPDF/Slack/Claude Code/Claude Desktop,
+   Antigravity IDE e CLI, Cursor e Cursor CLI, keyd, PARA e conferência.
 4. No fim ele lista o que aplicar uma vez pela tela de Configurações do COSMIC
    (tema, ícones, terminal). Depois siga `cosmic/README.md` para trazer esses
    arquivos para o repositório.
