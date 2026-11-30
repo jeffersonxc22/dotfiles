@@ -134,6 +134,7 @@ MimeType=text/plain;inode/directory;
 DESKTOP
     rm -rf "$tmp"
 fi
+[[ $(xdg-mime query default text/plain) == antigravity-ide.desktop ]] || xdg-mime default antigravity-ide.desktop text/plain
 # CLIs pelos instaladores oficiais (conferem checksum e instalam em ~/.local/bin).
 command -v agy >/dev/null || curl -fsSL https://antigravity.google/cli/install.sh | bash
 command -v cursor-agent >/dev/null || curl -fsSL https://cursor.com/install | bash

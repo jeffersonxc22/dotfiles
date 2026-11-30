@@ -41,7 +41,7 @@ resolva o conflito antes de executar o Stow; o deploy não usa `--adopt`.
 | Pacotes | dnf, COPR | apt, repositórios oficiais |
 | Contêineres | Podman + NVIDIA via CDI (`podman-gpu`) | Docker oficial + runtime NVIDIA (`docker run --gpus all`) |
 | Navegadores | Firefox (padrão) e Chrome | Firefox (padrão) e Chrome |
-| Editores | (não instalados pelo script) | Antigravity IDE 2.x (.tar.gz oficial) e `agy`; Cursor (apt oficial) e `cursor-agent` |
+| Editores | (não instalados pelo script) | Antigravity IDE 2.x (.tar.gz oficial, editor de texto padrão) e `agy`; Cursor (apt oficial) e `cursor-agent` |
 | Leitor de PDF | o do KDE | JoPDF (.deb do site), definido como padrão |
 
 O `./deploy.sh` aplica os pacotes comuns e soma `kitty` no Fedora ou `cosmic` no Pop!_OS.

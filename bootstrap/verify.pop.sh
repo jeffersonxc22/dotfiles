@@ -7,6 +7,7 @@ check "tema Catppuccin do COSMIC baixado" test -f "${XDG_CACHE_HOME:-$HOME/.cach
 check "pacote cosmic/ com configuração (cosmic/README.md)" test -d "$repo/cosmic/.config/cosmic"
 check "cmd claude-desktop" command -v claude-desktop
 for c in antigravity-ide agy cursor cursor-agent; do check "cmd $c" command -v "$c"; done
+check "Antigravity IDE editor de texto padrão" bash -c '[[ $(xdg-mime query default text/plain) == antigravity-ide.desktop ]]'
 check "cmd jopdf" bash -c 'dpkg -s jopdf >/dev/null'
 check "JoPDF leitor de PDF padrão" bash -c '[[ $(xdg-mime query default application/pdf) == jopdf.desktop ]]'
 echo "## Docker"
