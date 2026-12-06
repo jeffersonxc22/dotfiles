@@ -6,6 +6,7 @@ check "Meta+0 vai para a área 10" bash -c '[[ $(gsettings get org.cinnamon.desk
 check "Meta+N não abre app da lista de janelas" bash -c '! grep -A4 "\"super-num-hotkeys\": {" "$HOME"/.config/cinnamon/spices/grouped-window-list@cinnamon.org/*.json | grep -q "\"value\": true"'
 check "a lista de janelas mostra os apps de todas as áreas" bash -c 'grep -A4 "\"show-all-workspaces\": {" "$HOME"/.config/cinnamon/spices/grouped-window-list@cinnamon.org/*.json | grep -q "\"value\": true"'
 check "áreas em grade 2×5: applet do repo no painel" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/workspace-grid@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":right:0:workspace-grid@dotfiles:"* ]]'
+check "uso de CPU, memória, GPU e disco: applet do repo à esquerda" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/usage@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":left:1:usage@dotfiles:"* ]]'
 check "Meta+Enter abre o terminal, que é o kitty" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.media-keys terminal) == *"<Super>Return"* && $(gsettings get org.cinnamon.desktop.default-applications.terminal exec) == *kitty* ]]'
 check "Meta+C abre o Claude" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings custom-list) == *dotfiles-claude* ]]'
 check "Meta+L bloqueia (sem o Melange na mesma tecla)" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.media-keys screensaver) == *"<Super>l"* && $(gsettings get org.cinnamon.desktop.keybindings looking-glass-keybinding) != *"<Super>l"* ]]'

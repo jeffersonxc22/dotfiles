@@ -1,0 +1,6 @@
+{
+    "uuid": "usage@dotfiles",
+    "name": "Uso de CPU, memória, GPU e disco",
+    "description": "Porcentagem de uso do processador, da memória, da GPU NVIDIA e do disco, em anéis no painel.",
+    "max-instances": 1
+}

@@ -102,9 +102,10 @@ if os.path.isdir(f"{share}/extensions/RoundedCorners@klangman"):
 # Applet das áreas em grade: symlink para o repo. O painel sobe para 56 px para
 # caber duas fileiras de botões grandes; outros painéis mantêm a altura.
 os.makedirs(f"{share}/applets", exist_ok=True)
-link = f"{share}/applets/workspace-grid@dotfiles"
-if not os.path.islink(link):
-    os.symlink(os.path.join(os.environ["REPO"], "desktop/cinnamon/applets/workspace-grid@dotfiles"), link)
+for applet in ("workspace-grid@dotfiles", "usage@dotfiles"):
+    link = f"{share}/applets/{applet}"
+    if not os.path.islink(link):
+        os.symlink(os.path.join(os.environ["REPO"], "desktop/cinnamon/applets", applet), link)
 first = (glist("enabled-applets") or ["panel1"])[0].split(":")[0].removeprefix("panel")
 heights = [f"{first}:56" if h.split(":")[0] == first else h for h in glist("panels-height")]
 if heights != glist("panels-height"):
@@ -115,7 +116,7 @@ cur = [e.split(":") for e in glist("enabled-applets")]
 panel = cur[0][0] if cur else "panel1"
 ids = {uuid: int(i) for _, _, _, uuid, i in cur}
 nxt = max([int(subprocess.check_output(["gsettings", "get", "org.cinnamon", "next-applet-id"]))] + [i + 1 for i in ids.values()])
-left = ["menu@cinnamon.org"]
+left = ["menu@cinnamon.org", "usage@dotfiles"]  # ao lado do menu, uso de CPU, memória, GPU e disco, cada um num anel que se enche com a porcentagem, com o número e o nome no meio
 grid = "workspace-grid@dotfiles"  # áreas de trabalho em grade 2×5 (applet deste repo), à direita, antes da bandeja
 center = ["grouped-window-list@cinnamon.org"]                 # janelas abertas no centro
 # Saem o Cinnamenu, o separador ao lado do menu e o "mostrar área de trabalho" do canto (é o Meta+D).

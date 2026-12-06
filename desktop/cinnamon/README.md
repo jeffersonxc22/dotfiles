@@ -35,7 +35,8 @@ youtube.com/watch?v=ogzg8oXMmqE), aplicados pelo `apply.sh`:
 - **Cantos arredondados** em todas as janelas (extensão Rounded Corners, raio
   18 px) e borda de 2 px na cor de acento do tema na janela em foco.
 - **Painel:** menu padrão do Cinnamon (só o logo, com a foto de perfil no topo;
-  o Cinnamenu do vídeo não mostra a foto) e
+  o Cinnamenu do vídeo não mostra a foto), ao lado dele o uso de CPU, memória, disco
+  e GPU, cada um num anel que se enche com a porcentagem, com o número e o nome no meio (applet `applets/usage@dotfiles`, lido a cada 2 s) e
   janelas abertas no centro, de todas as áreas; áreas de trabalho em grade 2×5
   à direita, antes da bandeja e dos demais applets (applet `applets/workspace-grid@dotfiles`,
   1–5 em cima e 6–10 embaixo; o Muffin usa a mesma grade, então da 2 para a 6
