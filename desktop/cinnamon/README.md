@@ -64,6 +64,8 @@ Se o Cinnamon cair por causa da extensão:
   Monocle; desligado, voltam o maximizar nativo e as metades de tela.
   Meta+Cima/Baixo e o encaixe ao arrastar até a borda continuam do Cinnamon.
   Recuperação e limitações no README do GMerry.
+- **Meta+arrastar** em qualquer ponto da janela: o botão esquerdo move, o
+  direito redimensiona (`mouse-button-modifier`, no lugar do Alt padrão).
 - **Meta+Shift+N não segue a janela**, como no GNOME.
 - **Meta+S** captura uma área da tela; **Print** captura a tela inteira.
 - **Meta+L** bloqueia a tela. O padrão dessa tecla é o Melange (depurador do

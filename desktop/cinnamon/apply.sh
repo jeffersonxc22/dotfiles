@@ -185,6 +185,8 @@ echo "== Janelas e Nemo"
 gs org.cinnamon.desktop.wm.preferences action-scroll-titlebar opacity
 # O foco segue o mouse; a janela só sobe ao clicar.
 gs org.cinnamon.desktop.wm.preferences focus-mode sloppy
+# Super+arrastar em qualquer ponto da janela move (esquerdo) ou redimensiona (direito), como no GNOME.
+gs org.cinnamon.desktop.wm.preferences mouse-button-modifier '<Super>'
 if command -v nemo >/dev/null; then
     nemo=org.nemo.preferences
     gs "$nemo" date-format informal # "Ontem", dia da semana
