@@ -1,0 +1,27 @@
+# Pacotes com o mesmo nome em todas as distros (um por linha).
+# O que muda de nome ou só existe em uma distro fica em distro/<distro>/packages.txt;
+# o que só serve a um desktop fica em desktop/<desktop>/packages.<distro>.txt.
+
+# Terminal
+fzf
+zoxide
+bat
+eza
+wl-clipboard
+
+# Neovim / LazyVim
+neovim
+git
+stow
+curl
+unzip
+tar
+ripgrep
+gcc
+make
+
+fontconfig
+
+# Utilitários usados pelos scripts e funções
+flatpak
+pciutils

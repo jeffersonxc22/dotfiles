@@ -1,0 +1,26 @@
+# Conferências do GNOME (sourced por common/verify.sh; usa check).
+echo "## GNOME"
+check "10 áreas de trabalho fixas" bash -c '[[ $(gsettings get org.gnome.mutter dynamic-workspaces) == false && $(gsettings get org.gnome.desktop.wm.preferences num-workspaces) == 10 ]]'
+check "Meta+1 vai para a área 1" bash -c '[[ $(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-1) == *"<Super>1"* ]]'
+check "Meta+0 vai para a área 10" bash -c '[[ $(gsettings get org.gnome.desktop.wm.keybindings switch-to-workspace-10) == *"<Super>0"* ]]'
+check "Meta+N não abre app da dock" bash -c '[[ $(gsettings get org.gnome.shell.keybindings switch-to-application-1) != *Super* ]]'
+check "Meta+Enter abre o kitty" bash -c '[[ $(gsettings get org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/dotfiles-terminal/ command) == *kitty* ]]'
+check "kitty é o terminal padrão" bash -c '[[ $(head -n1 "${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list") == kitty.desktop ]]'
+check "ícones Hatter-Tela: Hatter com as pastas do Tela e o Tela como reserva" bash -c 'i=$HOME/.local/share/icons; d=$i/Hatter-Tela; [[ $(gsettings get org.gnome.desktop.interface icon-theme) == *Hatter-Tela* && -f $i/Hatter/index.theme && -f $d/places/scalable/folder.svg && $(grep ^Inherits= $i/Hatter/index.theme) == *=Tela-dark,* ]]'
+check "cursor Future" bash -c '[[ -f $HOME/.local/share/icons/Future-cursors/index.theme && $(gsettings get org.gnome.desktop.interface cursor-theme) == *Future-cursors* ]]'
+check "fonte Inter" bash -c '[[ $(gsettings get org.gnome.desktop.interface font-name) == *Inter* ]]'
+check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.gnome.desktop.background picture-uri-dark) == *backgrounds/dotfiles.jpg* ]]'
+check "extensões do Shell instaladas e habilitadas (extensions.sh)" bash -c 'e=$(gsettings get org.gnome.shell enabled-extensions); for u in appindicatorsupport@rgcjonas.gmail.com blur-my-shell@aunetx caffeine@patapon.info clipboard-indicator@tudmotu.com CoverflowAltTab@palatis.blogspot.com dhruva@narkagni monitor@astraext.github.io rounded-window-corners@fxgn; do [[ -d $HOME/.local/share/gnome-shell/extensions/$u || -d /usr/share/gnome-shell/extensions/$u ]] && [[ $e == *"$u"* ]] || { echo "falta $u"; exit 1; }; done'
+check "barra superior com texto preto: extensão ligada ao repo e habilitada" bash -c '[[ -f $HOME/.local/share/gnome-shell/extensions/panel-black-text@dotfiles/stylesheet.css && $(gsettings get org.gnome.shell enabled-extensions) == *panel-black-text@dotfiles* ]]'
+check "GMerry (gaps e tiling): instalado, habilitado e ativo" bash -c '[[ -f $HOME/.local/share/gnome-shell/extensions/gmerry@jeffersonxc22/extension.js && $(gsettings get org.gnome.shell enabled-extensions) == *gmerry@jeffersonxc22* ]] && gnome-extensions info gmerry@jeffersonxc22 | grep -q ACTIVE'
+check "GMerry: schema compilado e em dia (senão, rode o install.sh dele)" bash -c 's=$HOME/.local/share/gnome-shell/extensions/gmerry@jeffersonxc22/schemas; [[ -f $s/gschemas.compiled && ! $s/gschemas.compiled -ot $s/org.gnome.shell.extensions.gmerry.gschema.xml ]]'
+check "tiling: auto-maximize do Mutter desligado" bash -c '[[ $(gsettings get org.gnome.mutter auto-maximize) == false ]]'
+check "tiling: edge-tiling do Mutter desligado" bash -c '[[ $(gsettings get org.gnome.mutter edge-tiling) == false ]]'
+check "tiling: Meta+T livre para o GMerry (toggle-above sem a tecla)" bash -c '[[ $(gsettings get org.gnome.desktop.wm.keybindings toggle-above) != *"<Super>t"* ]]'
+check "janela maximizada mantém cantos arredondados e sombra (gmerry.sh)" bash -c 'b=/org/gnome/shell/extensions/rounded-window-corners-reborn; [[ $(dconf read $b/global-rounded-corner-settings) == *"'"'"'maximized'"'"': <true>"* && $(dconf read $b/keep-shadow-for-maximized-fullscreen) == true ]]'
+check "GSConnect: extensão ativa" bash -c 'gnome-extensions info gsconnect@andyholmes.github.io | grep -q ACTIVE'
+check "GSConnect: serviço no ar" busctl --user status org.gnome.Shell.Extensions.GSConnect
+check "GSConnect: ~/.ssh/known_hosts existe (plugin de arquivos)" test -e "$HOME/.ssh/known_hosts"
+check "GSConnect: área de transferência automática nos aparelhos pareados" bash -c 'b=/org/gnome/shell/extensions/gsconnect; for id in $(dconf read $b/devices | grep -oE "[0-9a-f_]{20,}"); do [[ $(dconf read $b/device/$id/paired) != true ]] && continue; for k in send-content receive-content; do [[ $(dconf read $b/device/$id/plugin/clipboard/$k) == true ]] || { echo "$id: $k desligado"; exit 1; }; done; done'
+check "tema GTK Colloid-Dark-Catppuccin" bash -c '[[ -f $HOME/.local/share/themes/Colloid-Dark-Catppuccin/gtk-3.0/gtk.css && $(gsettings get org.gnome.desktop.interface gtk-theme) == *Colloid-Dark-Catppuccin* ]]'
+check "tema Colloid no GNOME Shell (User Themes) e nos apps libadwaita (~/.config/gtk-4.0/gtk.css)" bash -c '[[ $(dconf read /org/gnome/shell/extensions/user-theme/name) == *Colloid-Dark-Catppuccin* && $(gsettings get org.gnome.shell enabled-extensions) == *user-theme@* && -f $HOME/.config/gtk-4.0/gtk.css ]]'

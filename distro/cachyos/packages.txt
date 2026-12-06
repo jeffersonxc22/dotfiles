@@ -1,0 +1,22 @@
+# Só CachyOS (pacman). O shell é o fish que a distro já instala e configura
+# (cachyos-fish-config): não entra aqui nem é substituído.
+
+# Nomes próprios do Arch
+fd
+python
+github-cli
+
+# No Arch estes têm pacote oficial (nas outras distros vêm de instalador)
+starship
+mise
+kitty
+xdg-terminal-exec
+keyd
+ttf-jetbrains-mono-nerd
+inter-font
+
+# Contêineres (nvidia-container-toolkit entra no install.sh só se houver GPU NVIDIA)
+podman
+
+# Rede privada (liga o celular ao PC fora de casa; ver "GSConnect" em desktop/gnome/README.md)
+tailscale

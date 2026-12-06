@@ -1,0 +1,16 @@
+# Só Pop!_OS. O apt falha se um nome não existir: corrija aqui.
+# Contêineres: Docker pelo repositório oficial (install.sh), não por esta lista.
+# Pacotes do COSMIC ficam em desktop/cosmic/packages.pop.txt.
+
+# Shell: zsh (zsh-plugins.sh liga /usr/share/<nome> em ~/.local/share/zsh/plugins)
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+
+# Nomes próprios do Debian/Ubuntu
+fd-find
+python3
+gh
+
+# Fontes
+fonts-inter

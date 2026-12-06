@@ -1,0 +1,30 @@
+/* Barra superior: texto e ícones simbólicos pretos (os ícones herdam `color`).
+ * Para outra cor, troque os #000000 e rode ./desktop/gnome/panel-text.sh. */
+#panel .panel-button,
+#panel .panel-button:hover,
+#panel .panel-button:active,
+#panel .panel-button:checked,
+#panel .panel-button:focus,
+#panel .panel-button .clock,
+#panel .panel-button StIcon,
+#panel .panel-button StLabel {
+    color: #000000;
+}
+#panel .workspace-dot {
+    background-color: #000000;
+}
+
+/* Na visão geral a barra fica sobre o fundo escurecido: volta ao branco. */
+#panel:overview .panel-button,
+#panel:overview .panel-button:hover,
+#panel:overview .panel-button:active,
+#panel:overview .panel-button:checked,
+#panel:overview .panel-button:focus,
+#panel:overview .panel-button .clock,
+#panel:overview .panel-button StIcon,
+#panel:overview .panel-button StLabel {
+    color: #ffffff;
+}
+#panel:overview .workspace-dot {
+    background-color: #ffffff;
+}

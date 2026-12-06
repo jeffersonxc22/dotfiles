@@ -1,0 +1,7 @@
+{
+    "uuid": "panel-black-text@dotfiles",
+    "name": "Panel Black Text",
+    "description": "Texto e ícones pretos na barra superior (fora da visão geral). Só CSS: ver stylesheet.css.",
+    "shell-version": ["50", "51", "52"],
+    "version": 1
+}

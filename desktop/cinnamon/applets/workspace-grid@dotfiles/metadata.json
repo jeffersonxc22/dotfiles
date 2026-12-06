@@ -1,0 +1,6 @@
+{
+    "uuid": "workspace-grid@dotfiles",
+    "name": "Áreas de trabalho em grade",
+    "description": "Botões das áreas de trabalho em duas fileiras; o gerenciador de janelas usa a mesma grade.",
+    "max-instances": 1
+}

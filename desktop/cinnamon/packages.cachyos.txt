@@ -1,0 +1,10 @@
+# Cinnamon no CachyOS.
+# O tema de ícones Hatter-Tela herda o Papirus-Dark; o icons.sh (desktop/gnome) usa rsync.
+papirus-icon-theme
+rsync
+# spices.sh descompacta os extras do Cinnamon.
+unzip
+# Web Apps: transforma um site em aplicativo com janela própria.
+webapp-manager
+# gtk-theme.sh compila o tema Colloid com sassc.
+sassc

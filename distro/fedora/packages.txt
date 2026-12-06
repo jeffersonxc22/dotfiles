@@ -1,0 +1,19 @@
+# Só Fedora; ausentes no repositório são pulados (--skip-unavailable).
+# O kitty vem do instalador oficial: kitty-official.sh.
+# Pacotes do KDE ficam em desktop/kde/packages.fedora.txt.
+
+# Shell: zsh (zsh-plugins.sh liga /usr/share/<nome> em ~/.local/share/zsh/plugins)
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+
+# Nomes próprios do Fedora
+fd-find
+python3
+gh
+
+# Fontes (a JetBrainsMono Nerd Font vem de common.sh)
+rsms-inter-fonts
+
+# Contêineres (o toolkit NVIDIA/CDI é configurado por common/nvidia-container-toolkit.sh)
+podman

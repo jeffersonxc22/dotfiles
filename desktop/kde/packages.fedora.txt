@@ -1,0 +1,4 @@
+# KDE Plasma no Fedora: tema e integração GTK.
+papirus-icon-theme-dark
+kde-gtk-config
+kvantum

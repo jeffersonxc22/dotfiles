@@ -1,0 +1,2 @@
+# COSMIC no Pop!_OS: bandeja do Slot-Dark-Tray.
+papirus-icon-theme
