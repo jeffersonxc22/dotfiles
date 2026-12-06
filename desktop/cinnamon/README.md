@@ -22,8 +22,14 @@ GNOME e Cinnamon dividem o mesmo dconf, mas em schemas diferentes
 - 10 áreas de trabalho fixas (o padrão são 4).
 - Os atalhos da tabela "Atalhos" do `README.md` da raiz, com as diferenças abaixo.
 - Duas opções de applet, gravadas no JSON de `~/.config/cinnamon/spices`:
-  a lista de janelas deixa de usar Meta+1…9 para abrir apps, e o menu abre
-  também em Meta+Espaço (no lugar do Super direito).
+  a lista de janelas deixa de usar Meta+1…9 para abrir apps, e o menu (quando
+  não há Vicinae) abre também em Meta+Espaço (no lugar do Super direito).
+- **Vicinae no lugar do menu** (CachyOS, `vicinae-bin` do AUR): Meta sozinho ou
+  Meta+Espaço chamam `vicinae toggle`, o serviço `vicinae` sobe com a sessão e o
+  menu sai do painel. O `vicinae.json` desta pasta vira `~/.config/vicinae/settings.json`
+  e desliga o layer-shell (o Muffin não tem; ligado, o servidor cai ao abrir a
+  janela) e a telemetria. Sem layer-shell não há histórico de clipboard.
+  Desligar e reiniciar: Meta+X. Voltar ao menu: `paru -R vicinae-bin` e `apply.sh --apply`.
 - Fonte Inter, ícones Hatter-Tela e cursor Future (os mesmos do GNOME), papel
   de parede `common/wallpaper.jpg`, kitty como terminal padrão.
 
@@ -34,14 +40,16 @@ youtube.com/watch?v=ogzg8oXMmqE), aplicados pelo `apply.sh`:
 
 - **Cantos arredondados** em todas as janelas (extensão Rounded Corners, raio
   18 px) e borda de 2 px na cor de acento do tema na janela em foco.
-- **Painel:** menu padrão do Cinnamon (só o logo, com a foto de perfil no topo;
-  o Cinnamenu do vídeo não mostra a foto), ao lado dele o uso de CPU, memória, disco
+- **Painel:** sem menu quando há Vicinae (sem ele, o menu padrão do Cinnamon, só o logo,
+  com a foto de perfil no topo; o Cinnamenu do vídeo não mostra a foto); à esquerda o uso de CPU, memória, disco
   e GPU, cada um num anel que se enche com a porcentagem, com o número e o nome no meio (applet `applets/usage@dotfiles`, lido a cada 2 s) e
   janelas abertas no centro, de todas as áreas; áreas de trabalho em grade 2×5
   à direita, antes da bandeja e dos demais applets (applet `applets/workspace-grid@dotfiles`,
   1–5 em cima e 6–10 embaixo; o Muffin usa a mesma grade, então da 2 para a 6
   a tela inteira, com papel de parede e janelas, desliza na diagonal, em 400 ms,
-  e o aviso na tela mostra a grade com a área atual marcada; painel com 56 px); sem o
+  e o aviso na tela mostra a grade com a área atual marcada; painel com 56 px); ao lado
+  dela o applet Inibir (`inhibit@cinnamon.org`, o "Caffeine" do próprio Cinnamon: um clique
+  impede suspensão e protetor de tela); sem o
   botão "mostrar área de trabalho" do canto (é o Meta+D); relógio com dia da
   semana e hora. Os demais applets da direita ficam como estiverem.
   Voltar ao painel padrão: `gsettings reset org.cinnamon enabled-applets`.

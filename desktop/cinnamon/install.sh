@@ -22,6 +22,8 @@ trap 'ui_fail $?' ERR
 step 1 "Pacotes do Cinnamon nesta distro (desktop/cinnamon/packages.$ID.txt)"
 mapfile -t packages < <(desktop_package_list cinnamon)
 pkg_install "${packages[@]}"
+# Vicinae (launcher no lugar do menu) só existe no AUR; nas outras distros o menu fica.
+[[ $ID != cachyos ]] || paru -S --needed --noconfirm vicinae-bin
 
 step 2 "Ícones, cursor e tema (scripts de desktop/gnome), extensões Rounded Corners e GMerry"
 "$repo/common/theme-assets.sh"

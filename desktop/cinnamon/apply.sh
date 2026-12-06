@@ -41,7 +41,7 @@ echo "== Atalhos: janelas e sistema"
 gs "$wm" close "['<Super>q', '<Alt>F4']"
 gs "$wm" toggle-maximized "['<Super>f', '<Alt>F10']"
 gs "$wm" show-desktop "['<Super>d']"
-# Meta+Espaço abre o menu (abaixo); o padrão troca o layout de teclado.
+# Meta+Espaço abre o Vicinae (abaixo); o padrão troca o layout de teclado.
 gs "$wm" switch-input-source "['XF86Keyboard']"
 gs "$wm" switch-input-source-backward "['<Shift>XF86Keyboard']"
 gs "$keys" show-desklets '[]'          # padrão: Meta+S, que passa a capturar a tela
@@ -54,7 +54,17 @@ gs "$media" www "['<Super>b', 'XF86WWW']"             # navegador padrão
 gs "$media" logout "['<Super>x', '<Control><Alt>Delete']"
 gs "$media" screensaver "['<Super>l', '<Control><Alt>l', 'XF86ScreenSaver']"
 
-echo "== Atalhos personalizados, extensão e painel: Claude, configurações, Herdr, cantos arredondados, menu e relógio"
+echo "== Vicinae: launcher no lugar do menu"
+# O Muffin não tem layer-shell: com ele ligado o servidor do Vicinae cai com erro
+# de protocolo ao abrir a janela. O arquivo só é gravado enquanto não trata disso,
+# para manter o que a tela de configurações do Vicinae escrever depois.
+if command -v vicinae >/dev/null; then
+    grep -qs layer_shell "$HOME/.config/vicinae/settings.json" \
+        || install -Dm644 "$repo/desktop/cinnamon/vicinae.json" "$HOME/.config/vicinae/settings.json"
+    systemctl --user enable --now vicinae
+fi
+
+echo "== Atalhos personalizados, extensão e painel: Vicinae, Claude, configurações, Herdr, cantos arredondados e relógio"
 # Só entram os programas instalados. Atalhos personalizados que não são dos
 # dotfiles (id sem o prefixo dotfiles-) são mantidos.
 REPO="$repo" python3 - <<'PY'
@@ -62,10 +72,11 @@ import ast, glob, json, os, shutil, subprocess, time
 
 SCHEMA = "org.cinnamon.desktop.keybindings"
 BASE = "/org/cinnamon/desktop/keybindings/custom-keybindings/"
-wanted = [  # (id, nome, comando, tecla)
-    ("claude", "Claude", "claude-desktop", "<Super>c"),
-    ("settings", "Configurações", "cinnamon-settings", "<Shift><Super>s"),
-    ("herdr", "Herdr", "herdr-app", "<Super>i"),
+wanted = [  # (id, nome, comando, teclas)
+    ("vicinae", "Vicinae", "vicinae toggle", ["Super_L", "<Super>space"]),  # Meta sozinho, como era o menu
+    ("claude", "Claude", "claude-desktop", ["<Super>c"]),
+    ("settings", "Configurações", "cinnamon-settings", ["<Shift><Super>s"]),
+    ("herdr", "Herdr", "herdr-app", ["<Super>i"]),
 ]
 
 def gset(*args):
@@ -74,15 +85,15 @@ def gset(*args):
 raw = subprocess.check_output(["gsettings", "get", SCHEMA, "custom-list"], text=True).strip()
 ids = [i for i in ast.literal_eval(raw.removeprefix("@as ")) if not i.startswith("dotfiles-")]
 for ident, name, command, binding in wanted:
-    if not shutil.which(command):
+    if not shutil.which(command.split()[0]):
         print(f"  pulado (não instalado): {name}")
         continue
     sub = f"{SCHEMA}.custom-keybinding:{BASE}dotfiles-{ident}/"
     gset(sub, "name", name)
     gset(sub, "command", command)
-    gset(sub, "binding", str([binding]))
+    gset(sub, "binding", str(binding))
     ids.append(f"dotfiles-{ident}")
-    print(f"  {binding:<18} {command}")
+    print(f"  {' '.join(binding):<18} {command}")
 gset(SCHEMA, "custom-list", str(ids))
 
 # Extensão e painel do vídeo de referência (README desta pasta); só com os
@@ -111,17 +122,20 @@ heights = [f"{first}:56" if h.split(":")[0] == first else h for h in glist("pane
 if heights != glist("panels-height"):
     gset("org.cinnamon", "panels-height", str(heights))
 
-# Menu padrão do Cinnamon: é o que mostra a foto de perfil (o Cinnamenu não tem).
+# Com o Vicinae o menu sai do painel; sem ele fica o menu padrão do Cinnamon,
+# que é o que mostra a foto de perfil (o Cinnamenu não tem).
+menu = [] if shutil.which("vicinae") else ["menu@cinnamon.org"]
 cur = [e.split(":") for e in glist("enabled-applets")]
 panel = cur[0][0] if cur else "panel1"
 ids = {uuid: int(i) for _, _, _, uuid, i in cur}
 nxt = max([int(subprocess.check_output(["gsettings", "get", "org.cinnamon", "next-applet-id"]))] + [i + 1 for i in ids.values()])
-left = ["menu@cinnamon.org", "usage@dotfiles"]  # ao lado do menu, uso de CPU, memória, GPU e disco, cada um num anel que se enche com a porcentagem, com o número e o nome no meio
+left = menu + ["usage@dotfiles"]  # uso de CPU, memória, GPU e disco, cada um num anel que se enche com a porcentagem, com o número e o nome no meio
 grid = "workspace-grid@dotfiles"  # áreas de trabalho em grade 2×5 (applet deste repo), à direita, antes da bandeja
 center = ["grouped-window-list@cinnamon.org"]                 # janelas abertas no centro
 # Saem o Cinnamenu, o separador ao lado do menu e o "mostrar área de trabalho" do canto (é o Meta+D).
-gone = {"Cinnamenu@json", "separator@cinnamon.org", "cornerbar@cinnamon.org", "workspace-switcher@cinnamon.org", grid, *left, *center}
-right = [grid] + [u for _, zone, pos, u, _ in sorted(cur, key=lambda e: (e[1] != "right", int(e[2]))) if u not in gone]
+inhibit = "inhibit@cinnamon.org"  # o "Caffeine" do próprio Cinnamon: um clique impede suspensão e protetor de tela
+gone = {"Cinnamenu@json", "separator@cinnamon.org", "cornerbar@cinnamon.org", "workspace-switcher@cinnamon.org", "menu@cinnamon.org", grid, inhibit, *left, *center}
+right = [grid, inhibit] + [u for _, zone, pos, u, _ in sorted(cur, key=lambda e: (e[1] != "right", int(e[2]))) if u not in gone]
 wanted = []
 for zone, uuids in (("left", left), ("center", center), ("right", right)):
     for pos, uuid in enumerate(uuids):
@@ -131,10 +145,10 @@ for zone, uuids in (("left", left), ("center", center), ("right", right)):
 if wanted != [":".join(e) for e in cur]:
     gset("org.cinnamon", "next-applet-id", str(nxt))
     gset("org.cinnamon", "enabled-applets", str(wanted))
-    print("  painel: menu à esquerda, janelas no centro, áreas à direita")
+    print("  painel: uso à esquerda, janelas no centro, áreas à direita")
 
 # O Cinnamon cria o JSON de um applet ou extensão novo ao carregá-lo: espera até 10 s.
-new = [u for u in ("extensions/RoundedCorners@klangman",) if os.path.isdir(f"{share}/{u}")] + ["applets/menu@cinnamon.org"]
+new = [u for u in ("extensions/RoundedCorners@klangman",) if os.path.isdir(f"{share}/{u}")] + [f"applets/{u}" for u in menu]
 for _ in range(20):
     if all(glob.glob(f"{spices}/{u.split('/')[1]}/*.json") for u in new):
         break

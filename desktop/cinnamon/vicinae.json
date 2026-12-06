@@ -1,0 +1,6 @@
+{
+   "$schema": "https://vicinae.com/schemas/config.json",
+   "telemetry": { "system_info": false },
+   "close_on_focus_loss": true,
+   "launcher_window": { "layer_shell": { "enabled": false } }
+}

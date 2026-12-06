@@ -6,7 +6,8 @@ check "Meta+0 vai para a área 10" bash -c '[[ $(gsettings get org.cinnamon.desk
 check "Meta+N não abre app da lista de janelas" bash -c '! grep -A4 "\"super-num-hotkeys\": {" "$HOME"/.config/cinnamon/spices/grouped-window-list@cinnamon.org/*.json | grep -q "\"value\": true"'
 check "a lista de janelas mostra os apps de todas as áreas" bash -c 'grep -A4 "\"show-all-workspaces\": {" "$HOME"/.config/cinnamon/spices/grouped-window-list@cinnamon.org/*.json | grep -q "\"value\": true"'
 check "áreas em grade 2×5: applet do repo no painel" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/workspace-grid@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":right:0:workspace-grid@dotfiles:"* ]]'
-check "uso de CPU, memória, GPU e disco: applet do repo à esquerda" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/usage@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":left:1:usage@dotfiles:"* ]]'
+check "uso de CPU, memória, GPU e disco: applet do repo à esquerda" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/usage@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":left:"[01]":usage@dotfiles:"* ]]'
+check "inibir suspensão (o Caffeine do Cinnamon) no painel" bash -c '[[ $(gsettings get org.cinnamon enabled-applets) == *":right:1:inhibit@cinnamon.org:"* ]]'
 check "Meta+Enter abre o terminal, que é o kitty" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.media-keys terminal) == *"<Super>Return"* && $(gsettings get org.cinnamon.desktop.default-applications.terminal exec) == *kitty* ]]'
 check "Meta+C abre o Claude" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings custom-list) == *dotfiles-claude* ]]'
 check "Meta+L bloqueia (sem o Melange na mesma tecla)" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.media-keys screensaver) == *"<Super>l"* && $(gsettings get org.cinnamon.desktop.keybindings looking-glass-keybinding) != *"<Super>l"* ]]'
@@ -17,8 +18,12 @@ check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.cinnamon.de
 check "tema Colloid-Dark-Catppuccin (GTK, Cinnamon e bordas)" bash -c 'for k in "org.cinnamon.desktop.interface gtk-theme" "org.cinnamon.theme name" "org.cinnamon.desktop.wm.preferences theme"; do [[ $(gsettings get $k) == *Colloid-Dark-Catppuccin* ]] || { echo "$k"; exit 1; }; done'
 check "apps recebem a preferência de tema escuro (portal xapp)" bash -c '[[ $(gsettings get org.x.apps.portal color-scheme) == *prefer-dark* ]]'
 check "cantos arredondados: extensão instalada e habilitada" bash -c '[[ -d $HOME/.local/share/cinnamon/extensions/RoundedCorners@klangman && $(gsettings get org.cinnamon enabled-extensions) == *RoundedCorners@klangman* ]]'
-check "painel: menu padrão à esquerda, janelas no centro, sem o Cinnamenu" bash -c 'a=$(gsettings get org.cinnamon enabled-applets); [[ $a == *":left:0:menu@cinnamon.org:"* && $a == *":center:0:grouped-window-list@cinnamon.org:"* && $a != *Cinnamenu@json* ]]'
-check "Meta+Espaço abre o menu, com a foto de perfil" bash -c 'f=$(ls "$HOME"/.config/cinnamon/spices/menu@cinnamon.org/*.json | tail -1); python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"overlay-key\"][\"value\"] == \"Super_L::<Super>space\" and d[\"show-avatar\"][\"value\"]))" "$f"'
+check "painel: janelas no centro, sem o Cinnamenu; menu padrão só sem o Vicinae" bash -c 'a=$(gsettings get org.cinnamon enabled-applets); [[ $a == *":center:0:grouped-window-list@cinnamon.org:"* && $a != *Cinnamenu@json* ]] && { command -v vicinae >/dev/null && [[ $a != *menu@cinnamon.org* ]] || [[ $a == *":left:0:menu@cinnamon.org:"* ]]; }'
+if command -v vicinae >/dev/null; then
+    check "Meta e Meta+Espaço abrem o Vicinae, com o servidor ativo e sem layer-shell" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.custom-keybinding:/org/cinnamon/desktop/keybindings/custom-keybindings/dotfiles-vicinae/ binding) == *Super_L*"<Super>space"* ]] && systemctl --user is-active -q vicinae && vicinae ping >/dev/null && grep -q layer_shell "$HOME/.config/vicinae/settings.json"'
+else
+    check "Meta+Espaço abre o menu, com a foto de perfil" bash -c 'f=$(ls "$HOME"/.config/cinnamon/spices/menu@cinnamon.org/*.json | tail -1); python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"overlay-key\"][\"value\"] == \"Super_L::<Super>space\" and d[\"show-avatar\"][\"value\"]))" "$f"'
+fi
 check "GMerry instalado e habilitado" bash -c '[[ -L $HOME/.local/share/cinnamon/extensions/gmerry@jeffersonxc22 && $(gsettings get org.cinnamon enabled-extensions) == *gmerry@jeffersonxc22* ]]'
 # Elemento exato '<Super>t' (\x27 é a aspa), para não casar <Super>Tab; inclui os atalhos personalizados.
 check "Meta+T livre" python3 -c '
