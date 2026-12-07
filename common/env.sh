@@ -2,30 +2,42 @@
 # Detecta distro, desktop e shell. Só define variáveis e funções (sem set -e):
 # é sourced por install.sh, deploy.sh, verify.sh e lib.sh.
 #
-#   $ID                 distro, de /etc/os-release (fedora, pop, cachyos)
-#   dotfiles_desktop    kde | cosmic | gnome | cinnamon | none, pela sessão gráfica atual
-#   dotfiles_shell      shell de login usado na distro (fish no CachyOS, zsh nas outras)
+#   $ID                 distro, de /etc/os-release (fedora, pop, cachyos, omarchy)
+#   dotfiles_desktop    kde | cosmic | gnome | cinnamon | omarchy | none, pela sessão gráfica atual
+#   dotfiles_shell      shell de login usado na distro (fish no CachyOS, bash no Omarchy, zsh nas outras)
 #   home_packages       pacotes Stow de home/ que valem para esta máquina
 
 # shellcheck disable=SC1091
 . /etc/os-release
 
 dotfiles_desktop() {
+    # O Omarchy é distro e interface de uma vez: o ~/.config/hypr dele carrega os
+    # defaults do próprio Omarchy, então não serve a um Hyprland de outra distro.
+    if [[ $ID == omarchy && -z ${DOTFILES_DESKTOP:-} ]]; then echo omarchy; return; fi
     case "${DOTFILES_DESKTOP:-${XDG_CURRENT_DESKTOP:-}}" in
         *KDE* | kde) echo kde ;;
         *COSMIC* | cosmic) echo cosmic ;;
         *GNOME* | gnome) echo gnome ;;
         *Cinnamon* | cinnamon) echo cinnamon ;;
+        omarchy) echo omarchy ;;
         *) echo none ;;
     esac
 }
 
 dotfiles_shell() {
     # O CachyOS já vem com fish configurado pela distro; mantemos.
-    if [[ $ID == cachyos ]]; then echo fish; else echo zsh; fi
+    # O Omarchy configura o bash (prompt, mise, zoxide, fzf); os dotfiles entram por cima.
+    case $ID in
+        cachyos) echo fish ;;
+        omarchy) echo bash ;;
+        *) echo zsh ;;
+    esac
 }
 
 home_packages() {
+    # No Omarchy, nvim, kitty e starship ficam com a distro: ela gera as cores
+    # deles a partir do tema ativo e os pacotes daqui fixariam o Catppuccin.
+    if [[ $ID == omarchy ]]; then printf '%s\n' git mise fontconfig bash; return; fi
     echo nvim starship git mise fontconfig "$(dotfiles_shell)" | tr " " "\n"
     # No COSMIC o terminal é o do próprio desktop; nos outros é o kitty.
     [[ $(dotfiles_desktop) == cosmic ]] || echo kitty

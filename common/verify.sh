@@ -23,8 +23,11 @@ echo "## Binários"
 for c in "$shell" fzf zoxide bat eza fd rg nvim git stow starship mise gh wl-copy; do
     check "cmd $c" command -v "$c"
 done
+# No Omarchy os teclados Logitech são tratados pelo Hyprland (desktop/omarchy), sem keyd.
+if [[ $ID != omarchy ]]; then
 check "cmd keyd" command -v keyd
 check "keyd ativo e casando o MX Mechanical" bash -c 'systemctl is-active -q keyd && [[ -e /etc/keyd/logitech.conf ]]'
+fi
 check "fzf >= 0.48 (fzf --$shell)" fzf "--$shell"
 check "nvim versão" nvim --version
 check "shell padrão é $shell" bash -c '[[ $(getent passwd "$USER" | cut -d: -f7) == */$1 ]]' _ "$shell"
@@ -44,6 +47,10 @@ if [[ $shell == fish ]]; then
     check "funções e aliases dos dotfiles" fish -ic 'emit fish_prompt; functions -q podman-gpu git-use-ssh dotfiles'
     check "prompt é o starship" fish -ic 'emit fish_prompt; functions fish_prompt | string match -q "*starship*"'
     check "BAT_THEME existe" fish -ic 'bat --list-themes | grep -qx "$BAT_THEME"'
+elif [[ $shell == bash ]]; then
+    check "bash carrega sem erro" bash -ic 'exit'
+    check "funções e aliases dos dotfiles" bash -ic 'declare -F docker-gpu git-use-ssh clone_repos_cometa >/dev/null && alias dotfiles >/dev/null'
+    check "prompt é o starship" bash -ic '[[ ${PROMPT_COMMAND[*]} == *starship* ]]'
 else
     check "zsh carrega sem erro" zsh -ic 'exit'
     check "plugins carregados" zsh -ic '(( $+functions[_zsh_autosuggest_start] )) && (( $+functions[_zsh_highlight] )) && (( $+functions[fzf-tab-complete] ))'
@@ -56,7 +63,9 @@ echo "## Fontes"
 check "JetBrainsMono Nerd Font" bash -c 'fc-list | grep -q "JetBrainsMono Nerd Font"'
 check "Inter" bash -c 'fc-list | grep -qi "Inter"'
 echo "## Programas"
-for c in firefox claude; do check "cmd $c" command -v "$c"; done
+check "cmd claude" command -v claude
+# No Omarchy o navegador é o Chrome da distro, sem Firefox (distro/omarchy/verify.sh).
+[[ $ID == omarchy ]] || check "cmd firefox" command -v firefox
 # No CachyOS o único navegador é o Firefox.
 [[ $ID == cachyos ]] || check "cmd google-chrome" bash -c 'command -v google-chrome || command -v google-chrome-stable'
 check "Slack" bash -c 'command -v slack || flatpak info com.slack.Slack'
@@ -64,9 +73,12 @@ for c in antigravity-ide agy cursor cursor-agent; do check "cmd $c" command -v "
 for t in text/plain text/markdown application/json application/x-shellscript; do
     check "Antigravity IDE padrão para $t" bash -c '[[ $(xdg-mime query default "$1") == antigravity-ide.desktop ]]' _ "$t"
 done
-[[ $ID == cachyos ]] || check "Orca (pacote orca-ide)" bash -c 'rpm -q orca-ide 2>/dev/null || dpkg -s orca-ide 2>/dev/null'
+[[ $ID == cachyos || $ID == omarchy ]] || check "Orca (pacote orca-ide)" bash -c 'rpm -q orca-ide 2>/dev/null || dpkg -s orca-ide 2>/dev/null'
+# No Omarchy o Obsidian é o pacote da distro e o navegador padrão é o Chrome.
+if [[ $ID != omarchy ]]; then
 check "Obsidian (Flatpak)" flatpak info md.obsidian.Obsidian
 check "Firefox navegador padrão" bash -c '[[ $(xdg-settings get default-web-browser) == *firefox.desktop ]]'
+fi
 # shellcheck disable=SC1090
 [[ -r $repo/distro/$ID/verify.sh ]] && source "$repo/distro/$ID/verify.sh"
 # shellcheck disable=SC1090
@@ -80,8 +92,17 @@ check "spec CDI /var/run/cdi/nvidia.yaml" test -s /var/run/cdi/nvidia.yaml
 check "nvidia-cdi-refresh.path ativo" systemctl is-active nvidia-cdi-refresh.path
 # Teste real: sobe um contêiner e roda o nvidia-smi dentro dele (baixa a imagem na primeira vez).
 if command -v docker >/dev/null; then
-    # sg: o grupo docker recém-criado só entra na sessão depois de novo login.
-    check "contêiner Docker enxerga a GPU" timeout 300 sg docker -c 'docker run --rm --gpus all ubuntu:24.04 nvidia-smi -L'
+    # Sem acesso ao socket nesta sessão: sg quando o grupo docker é recém-criado
+    # (só entra na sessão depois de novo login); sudo no Omarchy, que deixa o
+    # usuário fora do grupo de propósito.
+    docker_gpu_test() {
+        local run='docker run --rm --gpus all ubuntu:24.04 nvidia-smi -L'
+        if [[ -w /var/run/docker.sock ]]; then $run
+        elif id -nG "$USER" | grep -qw docker && command -v sg >/dev/null; then sg docker -c "$run"
+        else sudo $run
+        fi
+    }
+    check "contêiner Docker enxerga a GPU" docker_gpu_test
 else
     check "contêiner Podman enxerga a GPU" timeout 300 podman run --rm --device nvidia.com/gpu=all --security-opt=label=disable docker.io/library/ubuntu:24.04 nvidia-smi -L
 fi
@@ -101,7 +122,7 @@ check "XDG_PUBLICSHARE_DIR em Projetos" test "$(xdg-user-dir PUBLICSHARE)" = "$H
 for k in DOWNLOAD MUSIC PICTURES VIDEOS TEMPLATES; do
     check "XDG_${k}_DIR em Recursos" bash -c '[[ $(xdg-user-dir "$1") == "$HOME/Recursos/"* ]]' _ "$k"
 done
-for d in Desktop Documents Downloads Music Pictures Public Templates Videos \
+for d in Desktop Documents Downloads Music Pictures Projects Public Templates Videos \
     "Área de trabalho" "Área de Trabalho" Documentos Música Músicas Imagens Público Modelos Vídeos; do
     check "sem ~/$d" test ! -e "$HOME/$d"
 done

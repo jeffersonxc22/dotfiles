@@ -24,6 +24,10 @@ prune_orphans() { # prune_orphans <dir do pacote>
         fi
     done < <(find "$1" -type f -print0)
 }
+# Um desktop pode preparar o $HOME antes dos links (o Omarchy guarda os
+# arquivos de fábrica que os pacotes daqui substituem).
+if [[ -x $desktop_dir/pre-deploy.sh ]]; then "$desktop_dir/pre-deploy.sh"; fi
+
 for p in "${packages[@]}"; do prune_orphans "$repo/home/$p"; done
 [[ -d $desktop_dir/home ]] && prune_orphans "$desktop_dir/home"
 

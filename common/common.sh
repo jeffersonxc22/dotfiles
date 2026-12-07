@@ -21,7 +21,7 @@ pkg_install() { # pkg_install <pacote>...: instala pelo gerenciador da distro
     case $ID in
         fedora) sudo dnf install -y --skip-unavailable "$@" ;;
         pop) sudo apt-get install -y "$@" ;;
-        cachyos) sudo pacman -S --needed --noconfirm "$@" ;;
+        cachyos | omarchy) sudo pacman -S --needed --noconfirm "$@" ;;
         *) echo "ERRO: pkg_install não conhece a distro '$ID'." >&2; return 1 ;;
     esac
 }

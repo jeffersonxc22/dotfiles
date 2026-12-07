@@ -87,7 +87,7 @@ PY
 fi
 
 # Nomes em inglês e em português, como o xdg-user-dirs cria em cada idioma.
-for d in Desktop Documents Downloads Music Pictures Public Templates Videos \
+for d in Desktop Documents Downloads Music Pictures Projects Public Templates Videos \
     "Área de trabalho" "Área de Trabalho" Documentos Música Músicas Imagens Público Modelos Vídeos; do
     [[ -d $HOME/$d && ! -L $HOME/$d ]] || continue
     # O KDE põe um .directory de metadados mesmo em pastas vazias; guarde-o em

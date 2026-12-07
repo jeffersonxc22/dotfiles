@@ -1,7 +1,7 @@
-# Dotfiles — CachyOS, Fedora e Pop!_OS · GNOME, Cinnamon, KDE e COSMIC
+# Dotfiles — CachyOS, Omarchy, Fedora e Pop!_OS · GNOME, Cinnamon, Hyprland, KDE e COSMIC
 
-Configuração para três máquinas. A principal é o CachyOS com GNOME; Fedora com
-KDE Plasma 6 e Pop!_OS com COSMIC continuam mantidos.
+Configuração para quatro máquinas. A principal é o CachyOS com GNOME; Omarchy
+(Hyprland), Fedora com KDE Plasma 6 e Pop!_OS com COSMIC continuam mantidos.
 
 O repositório é separado em três camadas independentes:
 
@@ -13,20 +13,27 @@ Distro e desktop não se conhecem: `desktop/gnome` serve a um GNOME em qualquer
 distro e `distro/fedora` serve a um Fedora com qualquer desktop. O `./install.sh`
 detecta os dois (`/etc/os-release` e `XDG_CURRENT_DESKTOP`) e roda um depois do outro.
 
+A exceção é o Omarchy, que é distro e interface de uma vez: `distro/omarchy` e
+`desktop/omarchy` só valem juntos (o `~/.config/hypr` dele carrega os defaults
+do próprio Omarchy). Ele usa `common/` e as duas pastas dele, nada de `distro/cachyos`.
+
 ## Estrutura
 
 | Pasta | Camada | Conteúdo |
 |---|---|---|
-| `home/` | comum | pacotes GNU Stow para `$HOME`: `nvim starship git mise fontconfig kitty zsh fish` |
-| `system/keyd/` | comum | pacote Stow para `/etc` (teclados Logitech; ver `system/keyd/README.md`) |
+| `home/` | comum | pacotes GNU Stow para `$HOME`: `nvim starship git mise fontconfig kitty zsh fish bash` |
+| `system/keyd/` | comum | pacote Stow para `/etc` (teclados Logitech; ver `system/keyd/README.md`); não usado no Omarchy |
 | `common/` | comum | `env.sh` (detecta distro, desktop e shell), `common.sh` e `lib.sh` (funções), `ui.sh`, `packages.txt`, `keyd.sh`, `para.sh`, `theme-assets.sh` (ícones Slot e cursor Catppuccin), `nvidia-container-toolkit.sh`, `zsh-plugins.sh`, `verify.sh`, `wallpaper.jpg` |
 | `distro/cachyos/` | distro | `install.sh`, `packages.txt`, `verify.sh` |
+| `distro/omarchy/` | distro | `install.sh`, `packages.txt`, `verify.sh` |
 | `distro/fedora/` | distro | `install.sh`, `packages.txt`, `drivers.sh`, `kitty-official.sh`, `upgrade.sh`, `verify.sh` |
 | `distro/pop/` | distro | `install.sh`, `packages.txt`, `verify.sh` |
 | `desktop/gnome/` | desktop | `install.sh`, `apply.sh` (gsettings), `gsconnect.sh`, `verify.sh`; ver `desktop/gnome/README.md` |
 | `desktop/cinnamon/` | desktop | `install.sh`, `apply.sh` (gsettings em `org.cinnamon.*`), `verify.sh`; ver `desktop/cinnamon/README.md` |
+| `desktop/omarchy/` | desktop | `install.sh`, `pre-deploy.sh`, `verify.sh` e `home/` (pacote Stow com os overrides de `~/.config/hypr` e `~/.config/uwsm`); ver `desktop/omarchy/README.md` |
 | `desktop/kde/` | desktop | `install.sh`, `prereqs.sh`, `theme.sh`, `apply.sh`, `monitors.sh`, `theme.d/` (GTK, kitty, Flatpak e login seguindo o KDE); ver `desktop/kde/README.md` |
 | `desktop/cosmic/` | desktop | `install.sh`, `verify.sh` e, depois do primeiro ajuste, `home/` (pacote Stow de `~/.config/cosmic`); ver `desktop/cosmic/README.md` |
+| `docs/relatorios/` | — | relatórios de design e revisão (não entram na instalação) |
 
 Onde cada coisa entra:
 
@@ -102,6 +109,37 @@ cursor, `apply.sh`, extensões do Shell (com gaps e tiling) e GSConnect
 Ainda não rodado de ponta a ponta: os nomes de pacote foram conferidos no
 pacman, as chaves do gsettings no GNOME 51 e a configuração do fish foi
 testada isoladamente.
+
+### Omarchy
+
+O Omarchy já entrega kernel, driver NVIDIA, Hyprland, bash configurado, Neovim,
+kitty, starship, Chrome e Obsidian. Nada disso é tocado:
+
+- **nvim, kitty e starship:** ficam os da distro, que gera as cores deles a
+  partir do tema ativo. Os pacotes `home/nvim`, `home/kitty` e `home/starship`
+  não são ligados aqui (`home_packages` em `common/env.sh`): só `git`, `mise`,
+  `fontconfig` e `bash`.
+- **bash:** o `~/.bashrc` continua sendo o da distro e só ganha uma linha que
+  carrega `~/.config/bash/dotfiles.bash` (`home/bash`), com o PATH, o
+  `ssh-agent`, os aliases e as funções que as outras máquinas têm no fish e no zsh.
+- **Navegador:** o padrão é o Chrome da distro; o Firefox não é instalado.
+- **Contêineres:** o Docker da distro, com o runtime `nvidia` para a GPU; o
+  Podman não é usado. O Omarchy deixa o usuário fora do grupo `docker` (o grupo
+  equivale a root sem senha), então é `sudo docker ...`; a função `docker-gpu`
+  já sobe com sudo quando precisa. Para rodar sem sudo:
+  `omarchy setup security sudoless docker`.
+- **Teclados Logitech:** layout por dispositivo no Hyprland
+  (`desktop/omarchy/home/.config/hypr/input.lua`), sem keyd.
+- **Atualização:** pelo `omarchy update` (snapshot e migrações); o instalador
+  não roda `pacman -Syu`.
+- **PARA:** `~/Work/tries` (comando `try`) e `~/Games/vibes` (Game Vibes) têm o
+  caminho fixo no Omarchy e ficam fora das quatro pastas.
+
+`distro/omarchy/install.sh`, 8 etapas: pacotes, NVIDIA Container Toolkit com
+o runtime do Docker, linha do bash, Stow, `mise install`, programas (Slack, Claude Desktop e
+Cursor pelo pacman; Antigravity pelo instalador), PARA e Tailscale.
+Depois `desktop/omarchy/install.sh`, 3 etapas: links dos overrides, pastas de
+captura no PARA e conferência do Hyprland (ver `desktop/omarchy/README.md`).
 
 ### Fedora
 

@@ -1,0 +1,17 @@
+# Só Omarchy (pacman). A distro já traz neovim, starship, mise, fzf, zoxide,
+# bat, eza, fd, ripgrep, github-cli, Docker, Chrome e Obsidian; o --needed pula
+# o que já está instalado. O shell é o bash que ela configura.
+
+# Nomes próprios do Arch
+fd
+python
+github-cli
+
+# Fontes do home/fontconfig (a JetBrainsMono Nerd Font já vem com a distro)
+inter-font
+
+# Contêineres: o Docker já vem com a distro (nvidia-container-toolkit entra no
+# install.sh só se houver GPU NVIDIA).
+
+# Rede privada
+tailscale
