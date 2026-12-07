@@ -8,3 +8,20 @@ check "teclados Logitech conectados em US International" bash -c '
     hyprctl devices | grep -A1 -E "^\s+mx-.*keyboard$" | grep "rules:" | grep -v "l \"us\", v \"intl\"" | grep -q . && exit 1; exit 0'
 check "pasta de capturas no PARA" test -d "$HOME/Recursos/Imagens/Screenshots"
 check "pasta de gravações no PARA" test -d "$HOME/Recursos/Vídeos/Screencasts"
+# Atalhos pessoais (home/.config/hypr/bindings.lua): confere a tecla e a ação carregadas no Hyprland.
+bound() { # bound <modmask> <tecla> <descrição>
+    hyprctl binds -j | jq -e --argjson m "$1" --arg k "$2" --arg d "$3" \
+        'any(.[]; .modmask == $m and (.key | ascii_downcase) == ($k | ascii_downcase) and .description == $d)' >/dev/null
+}
+# modmask: 64 = Meta, 65 = Meta+Shift, 72 = Meta+Alt, 73 = Meta+Shift+Alt
+check "Meta+B abre o navegador" bound 64 B "Navegador"
+check "Meta+E abre os arquivos" bound 64 E "Arquivos"
+check "Meta+D mostra a área de trabalho" bound 64 D "Mostrar a área de trabalho"
+check "script do Meta+D instalado" test -x "$HOME/.local/bin/dotfiles-show-desktop"
+check "Meta+F maximiza" bound 64 F "Maximizar"
+check "Meta+Alt+F é a tela cheia" bound 72 F "Tela cheia"
+check "Meta+S captura a tela" bound 64 S "Captura de tela"
+check "Meta+Shift+Alt+S alterna o scratchpad" bound 73 S "Alternar scratchpad"
+check "Meta+Shift+S abre as configurações" bound 65 S "Configurações"
+check "Meta+I abre o Herdr" bound 64 I "Herdr"
+check "cmd herdr" command -v herdr

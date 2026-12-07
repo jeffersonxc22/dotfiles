@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Meta+D no Omarchy: mostra a área de trabalho. Esconde todas as janelas da
+# área atual num workspace especial próprio dela; se a área já está vazia e há
+# janelas escondidas, traz todas de volta. O Hyprland não tem essa ação pronta.
+set -euo pipefail
+
+ws="$(hyprctl activeworkspace -j | jq -r '.id')"
+[[ $ws =~ ^[0-9]+$ ]] || exit 1
+hidden="special:desktop-$ws"
+clients="$(hyprctl clients -j)"
+
+move_all() { # move_all <workspace de origem> <workspace de destino>
+    local address
+    while read -r address; do
+        hyprctl dispatch "hl.dsp.window.move({ workspace = \"$2\", follow = false, window = \"address:$address\" })" >/dev/null
+    done < <(jq -r --arg from "$1" '.[] | select(.workspace.name == $from) | .address' <<<"$clients")
+}
+
+name="$(hyprctl activeworkspace -j | jq -r '.name')"
+if jq -e --arg from "$name" 'any(.[]; .workspace.name == $from)' <<<"$clients" >/dev/null; then
+    move_all "$name" "$hidden"
+else
+    move_all "$hidden" "$ws"
+fi

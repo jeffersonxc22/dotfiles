@@ -10,6 +10,8 @@ overrides pessoais, em `home/` (pacote Stow para `$HOME`):
 |---|---|
 | `home/.config/hypr/input.lua` | US International só nos teclados Logitech (US ANSI); o do notebook segue o layout do sistema (`br`) |
 | `home/.config/uwsm/env.d/20-dotfiles-para` | capturas em `~/Recursos/Imagens/Screenshots` e gravações em `~/Recursos/Vídeos/Screencasts` (vale no próximo login) |
+| `home/.config/hypr/bindings.lua` | atalhos pessoais por cima dos de fábrica (tabela abaixo) |
+| `home/.local/bin/dotfiles-show-desktop` | ação do Meta+D: esconde as janelas da área atual e, na segunda vez, traz de volta |
 
 `./install.sh desktop` faz os links, cria as pastas de captura, recarrega o
 Hyprland e falha se `hyprctl configerrors` apontar erro.
@@ -35,6 +37,31 @@ painel ficam em `~/.local/state/omarchy/monitors/`).
 Um comando do Omarchy que regrave um arquivo ligado (`omarchy refresh ...`)
 pode trocar o link por um arquivo real; o `./install.sh verify` acusa
 ("sem link") e o `./deploy.sh` refaz.
+
+## Atalhos
+
+Os mesmos das outras máquinas (tabela no `README.md` da raiz), menos Meta+C,
+Meta+X e Meta+L, que aqui ficam com o Omarchy. Lista completa do que está
+valendo: `omarchy menu keybindings --print`.
+
+| Tecla | O que faz | De fábrica era |
+|---|---|---|
+| Meta+B | navegador padrão | livre (o de fábrica, Meta+Shift+B, continua) |
+| Meta+E | arquivos (Folio) | livre (o de fábrica, Meta+Shift+F, continua) |
+| Meta+D | mostrar a área de trabalho (`dotfiles-show-desktop`) | livre |
+| Meta+F | maximizar, mantendo a barra | tela cheia |
+| Meta+Alt+F | tela cheia | largura total (é o que o Meta+F faz agora) |
+| Meta+S | captura de tela | alternar scratchpad |
+| Meta+Shift+Alt+S | alternar scratchpad | livre |
+| Meta+Shift+S | configurações (menu Setup do Omarchy) | Google Maps |
+| Meta+I | Herdr no terminal | alternar idioma de entrada (Meta+Shift+I continua, no sentido inverso) |
+
+Iguais de fábrica, sem override: Meta+Enter (terminal), Meta+Q (fechar),
+Meta+1…0 (ir para a área), Meta+Shift+1…0 (mover a janela e seguir) e Print
+(captura). Meta+Espaço abre o menu do Omarchy, que é o lançador daqui.
+
+Ficam com o Omarchy: Meta+C e Meta+X (copiar e recortar universais) e Meta+L
+(layout da área). Bloquear é Meta+Ctrl+L e a tela de sair é Meta+Esc.
 
 ## Teclados Logitech
 

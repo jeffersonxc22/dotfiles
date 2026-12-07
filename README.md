@@ -129,6 +129,9 @@ kitty, starship, Chrome e Obsidian. Nada disso é tocado:
   vale depois de reiniciar. O grupo equivale a root sem senha, e por isso o
   Omarchy o deixa desligado de fábrica; para desfazer:
   `omarchy-remove-security-sudoless-docker`.
+- **Atalhos:** os de fábrica do Omarchy mais os pessoais da tabela de atalhos
+  abaixo, em `desktop/omarchy/home/.config/hypr/bindings.lua`; Meta+C, Meta+X e
+  Meta+L ficam com o Omarchy (detalhes em `desktop/omarchy/README.md`).
 - **Teclados Logitech:** layout por dispositivo no Hyprland
   (`desktop/omarchy/home/.config/hypr/input.lua`), sem keyd.
 - **Atualização:** pelo `omarchy update` (snapshot e migrações); o instalador
