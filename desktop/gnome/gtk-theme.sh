@@ -21,7 +21,7 @@ commit=fe11342f37f124f1b29d44cf33e9a06053f4bba2
 theme=Colloid-Dark-Catppuccin
 themes="$HOME/.local/share/themes"
 stamp="$themes/$theme/.dotfiles-commit"
-versao="$commit mocha-sapphire menu3 selecao"
+versao="$commit mocha-sapphire menu3 selecao sidebar"
 gtk4="$HOME/.config/gtk-4.0"
 
 if [[ $(cat "$stamp" 2>/dev/null) == "$versao" && -f $gtk4/gtk.css && ! -L $gtk4 ]]; then
@@ -41,6 +41,10 @@ sed -i -E \
     -e 's/^(\$default-light:).*/\1 #74c7ec;/' "$src/$paleta"
 [[ $(git -C "$src" diff --numstat -- "$paleta" | cut -f1) == 5 ]] || { echo "ERRO: a paleta do Colloid mudou; revise o sed em $0." >&2; exit 1; }
 "$src/install.sh" -d "$themes" -c dark --tweaks catppuccin -l
+# Barra lateral dos apps libadwaita (Nautilus) no mesmo tom da janela (base),
+# em vez do mantle: sem isso a janela fica em dois tons.
+sed -i -E 's/^(@define-color sidebar_bg_color) #181825;/\1 #1e1e2e;/' "$gtk4/gtk.css"
+grep -q '^@define-color sidebar_bg_color #1e1e2e;' "$gtk4/gtk.css" || { echo "ERRO: sidebar_bg_color não encontrado em $gtk4/gtk.css; revise o sed em $0." >&2; exit 1; }
 # O Colloid não estiliza o menu novo do Cinnamon (.appmenu-*) e a barra lateral
 # ficava no cinza do tema padrão: aqui ela fica sem fundo próprio, no tom do
 # menu, com os botões nas cores do Mocha e a foto de perfil redonda. As regras
