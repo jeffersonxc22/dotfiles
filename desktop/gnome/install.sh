@@ -23,12 +23,13 @@ export PATH="$HOME/.local/bin:$PATH"
 step 1 "Pacotes do GNOME nesta distro (desktop/gnome/packages.$ID.txt)"
 mapfile -t packages < <(desktop_package_list gnome)
 pkg_install "${packages[@]}"
+# Vicinae (launcher em Meta+Espaço) só existe no AUR; nas outras distros fica a visão geral.
+[[ $ID != cachyos ]] || paru -S --needed --noconfirm vicinae-bin
 
 step 2 "Ícones Hatter com as pastas do Tela e cursor Future"
 "$repo/common/theme-assets.sh"
 "$repo/desktop/gnome/icons.sh"
 "$repo/desktop/gnome/cursor.sh"
-"$repo/desktop/gnome/gtk-theme.sh"
 
 step 3 "GNOME: áreas de trabalho, atalhos, fontes, papel de parede e terminal padrão"
 "$repo/desktop/gnome/apply.sh" --apply

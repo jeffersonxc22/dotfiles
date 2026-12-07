@@ -15,10 +15,12 @@ gmerry="$HOME/Áreas/gmerry"
 rwc=/org/gnome/shell/extensions/rounded-window-corners-reborn
 dconf write "$rwc/skip-libadwaita-app" false # senão os apps libadwaita ficam quadrados
 dconf write "$rwc/keep-shadow-for-maximized-fullscreen" true
+# Sem borda aqui (seria igual em todas as janelas): quem desenha a borda, só na janela em foco, é o GMerry.
+dconf write "$rwc/border-width" 0
 # No primeiro início a extensão redefine as opções de canto (settings-version
 # ainda vazio); gravar antes disso seria perdido.
 if [[ -n $(dconf read "$rwc/settings-version") ]]; then
-    dconf write "$rwc/global-rounded-corner-settings" "{'padding': <{'left': <uint32 1>, 'right': <uint32 1>, 'top': <uint32 1>, 'bottom': <uint32 1>}>, 'keepRoundedCorners': <{'maximized': <true>, 'fullscreen': <false>}>, 'borderRadius': <uint32 15>, 'smoothing': <0>, 'borderColor': <[0.5, 0.5, 0.5, 1.0]>, 'enabled': <true>}"
+    dconf write "$rwc/global-rounded-corner-settings" "{'padding': <{'left': <uint32 1>, 'right': <uint32 1>, 'top': <uint32 1>, 'bottom': <uint32 1>}>, 'keepRoundedCorners': <{'maximized': <true>, 'fullscreen': <false>}>, 'borderRadius': <uint32 15>, 'smoothing': <0>, 'borderColor': <[0.208, 0.518, 0.894, 1.0]>, 'enabled': <true>}"
 else
     echo "  cantos na janela maximizada: rode este script de novo depois do próximo login."
 fi

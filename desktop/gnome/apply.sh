@@ -53,6 +53,13 @@ gs "$wm" toggle-above "[]"                             # padrão do GNOME; Meta+
 gs "$wm" switch-input-source "['XF86Keyboard']"
 gs "$wm" switch-input-source-backward "['<Shift>XF86Keyboard']"
 gs "$shell" toggle-overview "['<Super>space']"
+# Com o Vicinae, Meta+Espaço é dele (atalho personalizado abaixo); a visão geral segue no Meta sozinho.
+if command -v vicinae >/dev/null; then
+    gs "$shell" toggle-overview '[]'
+    # A extensão põe um segundo ícone na barra, além do da bandeja do próprio Vicinae.
+    dconf write /org/gnome/shell/extensions/vicinae/show-status-indicator false
+    systemctl --user enable --now vicinae
+fi
 # Meta+S captura a tela; o padrão abre as configurações rápidas.
 gs "$shell" toggle-quick-settings '[]'
 gs "$shell" show-screenshot-ui "['<Super>s', 'Print']"
@@ -74,6 +81,7 @@ wanted = [  # (id, nome, comando, tecla)
     ("claude", "Claude", "claude-desktop", "<Super>c"),
     ("settings", "Configurações", "gnome-control-center", "<Super><Shift>s"),
     ("herdr", "Herdr", "herdr-app", "<Super>i"),
+    ("vicinae", "Vicinae", "vicinae toggle", "<Super>space"),
 ]
 
 def gset(*args):
@@ -111,12 +119,20 @@ for cursor in Future-cursors catppuccin-mocha-sapphire-cursors; do
         break
     fi
 done
-# Tema GTK: Colloid-Dark-Catppuccin (gtk-theme.sh desta pasta); sem ele, fica o adw-gtk3 da distro.
-[[ -f $HOME/.local/share/themes/Colloid-Dark-Catppuccin/gtk-3.0/gtk.css ]] && gs "$iface" gtk-theme Colloid-Dark-Catppuccin
-# Tema do Shell: lido pela extensão User Themes (extensions.sh); sem ela, a chave fica sem efeito.
-[[ -f $HOME/.local/share/themes/Colloid-Dark-Catppuccin/gnome-shell/gnome-shell.css ]] \
-    && dconf write /org/gnome/shell/extensions/user-theme/name "'Colloid-Dark-Catppuccin'"
-gs "$iface" accent-color blue # o mais próximo do Sapphire entre os accents do GNOME
+# Tema: Adwaita puro. O reset devolve o GTK3 ao padrão da distro (adw-gtk3-dark no CachyOS).
+gsettings reset "$iface" gtk-theme
+# Blur my Shell: todas as janelas translúcidas com o blur do painel atrás (GTK, Qt, Flatpak e
+# kitty de uma vez, sem tema). O pipeline padrão é o do painel; sem a extensão, as chaves ficam sem efeito.
+bms=/org/gnome/shell/extensions/blur-my-shell/applications
+dconf write $bms/pipeline-dark "'pipeline_default'"
+dconf write $bms/opacity 230
+dconf write $bms/enable-all true
+dconf write $bms/blur true
+# Raio do blur 30 → 40 para o texto se destacar do fundo; o pipeline é o mesmo do painel e da dock.
+# Com a chave ainda vazia (extensão nunca aberta) não há o que trocar.
+pipes=$(dconf read ${bms%/*}/pipelines | sed -E "s/('pipeline_default': \{[^}]*'unscaled_radius': <)30>/\140>/")
+[[ -z $pipes ]] || dconf write ${bms%/*}/pipelines "$pipes"
+gs "$iface" accent-color green # o mais próximo (por escolha do usuário) do verde do CachyOS (#00aa88, borda do GMerry) entre os accents do GNOME
 
 echo "== Papel de parede (área de trabalho e bloqueio)"
 wall="$HOME/.local/share/backgrounds/dotfiles.jpg"

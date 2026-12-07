@@ -1,0 +1,8 @@
+{
+    "uuid": "login-blur@dotfiles",
+    "name": "Login Blur",
+    "description": "Papel de parede com blur no fundo da tela de login do GDM, como na tela de bloqueio. Instalada pelo login-cursor.sh.",
+    "shell-version": ["50", "51", "52"],
+    "session-modes": ["gdm"],
+    "version": 1
+}

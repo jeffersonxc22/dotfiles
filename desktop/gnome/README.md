@@ -9,8 +9,8 @@ aplicado com `gsettings` por `apply.sh`.
 | `install.sh` | chamado por `./install.sh desktop`: pacotes do desktop, ícones/cursor e `apply.sh` |
 | `icons.sh` | baixa o Hatter e o Tela e monta o tema Hatter-Tela: o Hatter com as pastas do Tela (ver abaixo) |
 | `cursor.sh` | instala o cursor Future (yeyushengfan258/Future-cursors, commit pinado) |
-| `gtk-theme.sh` | instala o tema GTK Colloid-Dark-Catppuccin (vinceliuice/Colloid-gtk-theme com o tweak catppuccin, commit pinado; precisa do `sassc`) pelo instalador do projeto, que também grava `gtk.css` em `~/.config/gtk-4.0` (apps libadwaita); usado também pelo Cinnamon |
-| `login-cursor.sh` | com sudo, à parte: leva o cursor Future para a tela de login do GDM (`--undo` desfaz) |
+| `gtk-theme.sh` | instala o tema GTK Colloid-Dark-Catppuccin (vinceliuice/Colloid-gtk-theme com o tweak catppuccin, commit pinado; precisa do `sassc`) pelo instalador do projeto, que também grava `gtk.css` em `~/.config/gtk-4.0` (apps libadwaita); o GNOME não o usa mais (fica no Adwaita), só o Cinnamon |
+| `login-cursor.sh` | com sudo, à parte: leva o tema para a tela de login do GDM: cursor Future, realce verde e papel de parede com blur (`--undo` desfaz) |
 | `apply.sh --apply` | áreas de trabalho, atalhos, fontes, ícones, cursor, papel de parede, terminal padrão |
 | `extensions.sh` | instala (extensions.gnome.org) e habilita as extensões do Shell listadas nele; as preferências de cada uma não são versionadas |
 | `panel-text.sh` | texto e ícones pretos na barra superior, por uma extensão local só de CSS (`extensions/panel-black-text@dotfiles`) |
@@ -35,8 +35,7 @@ chave ao padrão da distro.
   usa Meta+1…9 para abrir apps da dock: esses atalhos são desligados.
 - Os demais atalhos da tabela "Atalhos" do `README.md` da raiz.
 - Fontes Inter e JetBrainsMono Nerd Font, ícones Hatter-Tela, cursor
-  Future (só no GNOME; KDE e COSMIC seguem com o Catppuccin), accent azul, tema Colloid-Dark-Catppuccin nos apps GTK3, nos libadwaita/GTK4 (`~/.config/gtk-4.0/gtk.css`) e
-  no Shell (extensão User Themes), papel de parede `common/wallpaper.jpg`.
+  Future (só no GNOME; KDE e COSMIC seguem com o Catppuccin), accent verde, tema Adwaita escuro (o padrão da distro, sem tema de terceiros), papel de parede `common/wallpaper.jpg`.
 - `~/.config/xdg-terminals.list` começando por `kitty.desktop`.
 
 ## GSConnect (celular ↔ PC)
@@ -109,8 +108,8 @@ O `Slot-Dark-Tray` (bandeja do Papirus) continua sendo o tema do KDE e do COSMIC
 - **Gaps:** o GMerry encolhe a área de trabalho pelo gap das preferências dele (12 px por padrão) de cada lado, então todo maximizar (**Meta+F** com o tiling desligado, duplo clique no título, botão da janela) fica com folga. O gap entre as janelas repartidas é o mesmo. `auto-maximize` e `edge-tiling` do Mutter ficam desligados (`apply.sh`), com o tiling ligado ou não: o GNOME não maximiza sozinho janelas grandes ao abrir nem encaixa por arrasto à borda.
 - **Meta+D** é o "mostrar área de trabalho" do GNOME.
 - **Tema:** o GNOME (libadwaita) não aceita esquema de cores completo como o
-  KDE. Fica o Colloid-Dark-Catppuccin (GTK, libadwaita e Shell) com accent azul; kitty e Neovim usam
+  KDE. Fica o Adwaita escuro puro com accent verde (temas de terceiros sobrescrevem `~/.config/gtk-4.0/gtk.css` e quebram a cada versão); kitty e Neovim usam
   Catppuccin Mocha + Sapphire fixo, sem seguir o desktop.
-- **Tela de login (GDM):** só o cursor, e só se você rodar
+- **Tela de login (GDM):** cursor Future, realce verde e papel de parede com blur, e só se você rodar
   `sudo ./desktop/gnome/login-cursor.sh`; o instalador não faz isso sozinho.
-  Sem ele o login usa o cursor Adwaita padrão.
+  Sem ele o login fica no padrão (cursor Adwaita, realce azul, fundo cinza).

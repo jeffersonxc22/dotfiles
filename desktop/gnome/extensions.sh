@@ -18,8 +18,8 @@ extensions=(
     CoverflowAltTab@palatis.blogspot.com   # Alt+Tab em coverflow
     dhruva@narkagni                        # dock
     monitor@astraext.github.io             # Astra Monitor: CPU, RAM, rede na barra
-    user-theme@gnome-shell-extensions.gcampax.github.com # tema do Shell (Colloid; o nome é gravado pelo apply.sh)
     rounded-window-corners@fxgn            # cantos e sombra também na janela maximizada (opções: gmerry.sh)
+    vicinae@dagimg-dot                     # Vicinae: área de transferência, lista de janelas e janela flutuante (o Mutter não tem layer-shell)
 )
 
 for cmd in gnome-extensions gsettings curl python3; do

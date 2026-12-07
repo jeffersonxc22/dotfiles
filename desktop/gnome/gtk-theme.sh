@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Instala o tema GTK Colloid-Dark-Catppuccin (vinceliuice/Colloid-gtk-theme com
 # o tweak catppuccin) em ~/.local/share/themes, no commit pinado,
-# pelo install.sh do próprio projeto (só escreve em $HOME). Serve ao GNOME e ao
-# Cinnamon; quem aplica é o apply.sh de cada um. Com -l o instalador também
+# pelo install.sh do próprio projeto (só escreve em $HOME). Hoje só o Cinnamon o usa (o GNOME fica no Adwaita);
+# quem aplica é o apply.sh dele. Com -l o instalador também
 # grava gtk.css e assets em ~/.config/gtk-4.0 (apps libadwaita não leem
 # gtk-theme). Desfazer: o mesmo install.sh, em
 # ~/.cache/dotfiles/src/colloid-gtk-theme, com `-u -l`.
