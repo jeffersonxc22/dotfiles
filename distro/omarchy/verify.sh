@@ -10,6 +10,8 @@ check "nvim, kitty e starship são os da distro (sem link dos dotfiles)" bash -c
 for c in docker claude-desktop obsidian; do check "cmd $c" command -v "$c"; done
 check "docker compose" docker compose version
 check "docker.socket ativo" systemctl is-active docker.socket
+check "usuário no grupo docker (docker sem sudo)" bash -c 'id -nG "$USER" | grep -qw docker'
+check "docker sem sudo nesta sessão (vale depois de reiniciar)" test -w /var/run/docker.sock
 if command -v nvidia-smi >/dev/null 2>&1; then
     check "runtime nvidia no Docker" grep -q nvidia /etc/docker/daemon.json
 fi

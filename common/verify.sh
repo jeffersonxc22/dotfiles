@@ -92,9 +92,9 @@ check "spec CDI /var/run/cdi/nvidia.yaml" test -s /var/run/cdi/nvidia.yaml
 check "nvidia-cdi-refresh.path ativo" systemctl is-active nvidia-cdi-refresh.path
 # Teste real: sobe um contêiner e roda o nvidia-smi dentro dele (baixa a imagem na primeira vez).
 if command -v docker >/dev/null; then
-    # Sem acesso ao socket nesta sessão: sg quando o grupo docker é recém-criado
-    # (só entra na sessão depois de novo login); sudo no Omarchy, que deixa o
-    # usuário fora do grupo de propósito.
+    # Sem acesso ao socket nesta sessão (usuário recém-adicionado ao grupo
+    # docker, que só entra na sessão depois de novo login ou reboot): sg quando
+    # já está no grupo; sudo quando não está.
     docker_gpu_test() {
         local run='docker run --rm --gpus all ubuntu:24.04 nvidia-smi -L'
         if [[ -w /var/run/docker.sock ]]; then $run

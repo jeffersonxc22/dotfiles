@@ -124,10 +124,11 @@ kitty, starship, Chrome e Obsidian. Nada disso é tocado:
   `ssh-agent`, os aliases e as funções que as outras máquinas têm no fish e no zsh.
 - **Navegador:** o padrão é o Chrome da distro; o Firefox não é instalado.
 - **Contêineres:** o Docker da distro, com o runtime `nvidia` para a GPU; o
-  Podman não é usado. O Omarchy deixa o usuário fora do grupo `docker` (o grupo
-  equivale a root sem senha), então é `sudo docker ...`; a função `docker-gpu`
-  já sobe com sudo quando precisa. Para rodar sem sudo:
-  `omarchy setup security sudoless docker`.
+  Podman não é usado. O Docker roda sem sudo: o `install.sh` põe o usuário no
+  grupo `docker` (o mesmo que `omarchy setup security sudoless docker`), o que
+  vale depois de reiniciar. O grupo equivale a root sem senha, e por isso o
+  Omarchy o deixa desligado de fábrica; para desfazer:
+  `omarchy-remove-security-sudoless-docker`.
 - **Teclados Logitech:** layout por dispositivo no Hyprland
   (`desktop/omarchy/home/.config/hypr/input.lua`), sem keyd.
 - **Atualização:** pelo `omarchy update` (snapshot e migrações); o instalador

@@ -34,11 +34,17 @@ step 2 "NVIDIA Container Toolkit + runtime nvidia no Docker (se houver GPU NVIDI
 # Contêiner aqui é o Docker da distro (docker.socket já ativo), não o Podman.
 # O driver já vem da distro e o toolkit tem pacote oficial; o script comum
 # registra o runtime nvidia em /etc/docker/daemon.json.
-# O Omarchy deixa o usuário fora do grupo docker de propósito (o grupo equivale
-# a root sem senha): o docker roda com sudo. Para rodar sem sudo, a escolha é
-# sua: omarchy setup security sudoless docker.
 if lspci -nn | grep -qE '\[03(00|02)\]: .*\[10de:'; then pkg_install nvidia-container-toolkit; fi
 "$repo/common/nvidia-container-toolkit.sh"
+# Docker sem sudo: o Omarchy deixa o usuário fora do grupo docker de fábrica (o
+# grupo equivale a root sem senha); aqui a escolha é entrar nele. É o mesmo que
+# `omarchy setup security sudoless docker` faz, sem as perguntas. Só vale depois
+# de reiniciar; para desfazer: omarchy-remove-security-sudoless-docker.
+if ! id -nG "$USER" | grep -qw docker; then
+    sudo usermod -aG docker "$USER"
+    omarchy-state set reboot-required 2>/dev/null || true
+    ui_warn "usuário adicionado ao grupo docker: o docker sem sudo vale depois de reiniciar."
+fi
 
 step 3 "bash (da distro) com os dotfiles por cima"
 # O ~/.bashrc é o do Omarchy e fica como está; só ganha a linha que carrega home/bash.

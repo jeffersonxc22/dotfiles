@@ -53,8 +53,9 @@ clone_repos_cometa() {
         | xargs -P 4 -I {} gh repo clone cometagaming/{}
 }
 
-# Docker com todas as GPUs NVIDIA (runtime nvidia). No Omarchy o usuário fica
-# fora do grupo docker, então sem acesso ao socket o comando sobe com sudo.
+# Docker com todas as GPUs NVIDIA (runtime nvidia). O install põe o usuário no
+# grupo docker (docker sem sudo); o sudo fica só para a sessão que ainda não
+# tem acesso ao socket (antes do reboot que aplica o grupo).
 # Para manter o contêiner depois (sem --rm), use `docker run` diretamente.
 docker-gpu() {
     if [[ -w /var/run/docker.sock ]]; then
