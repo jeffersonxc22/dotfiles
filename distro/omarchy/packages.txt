@@ -13,5 +13,9 @@ inter-font
 # Contêineres: o Docker já vem com a distro (nvidia-container-toolkit entra no
 # install.sh só se houver GPU NVIDIA).
 
+# Terminal: o kitty, com a configuração que o Omarchy entrega para ele
+# (/etc/xdg/kitty e ~/.config/kitty/kitty.conf); o padrão de fábrica é o foot.
+kitty
+
 # Rede privada
 tailscale

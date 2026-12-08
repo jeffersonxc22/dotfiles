@@ -122,6 +122,10 @@ kitty, starship, Chrome e Obsidian. Nada disso é tocado:
 - **bash:** o `~/.bashrc` continua sendo o da distro e só ganha uma linha que
   carrega `~/.config/bash/dotfiles.bash` (`home/bash`), com o PATH, o
   `ssh-agent`, os aliases e as funções que as outras máquinas têm no fish e no zsh.
+- **Terminal:** o kitty no lugar do foot de fábrica, com a configuração que o
+  Omarchy entrega para ele (fonte, cores do tema, atalhos). O `kitty.conf` só
+  ganha uma linha que carrega o cursor beam com rastro
+  (`desktop/omarchy/home/.config/kitty/dotfiles.conf`).
 - **Navegador:** o padrão é o Chrome da distro; o Firefox não é instalado.
 - **Contêineres:** o Docker da distro, com o runtime `nvidia` para a GPU; o
   Podman não é usado. O Docker roda sem sudo: o `install.sh` põe o usuário no

@@ -218,7 +218,7 @@ fi
 # O Cinnamon lê a fonte monoespaçada do schema do GNOME.
 [[ -n $(fc-list 'JetBrainsMono Nerd Font' family) ]] \
     && gs org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 11'
-# Mesmos ícones e cursor do GNOME (desktop/gnome/icons.sh e cursor.sh); sem eles, fica o padrão.
+# Mesmos ícones e cursor do GNOME (desktop/gnome/icons.sh e common/cursor.sh); sem eles, fica o padrão.
 [[ -f $HOME/.local/share/icons/Hatter-Tela/index.theme ]] && gs "$iface" icon-theme Hatter-Tela
 for cursor in Future-cursors catppuccin-mocha-sapphire-cursors; do
     if [[ -f $HOME/.local/share/icons/$cursor/index.theme ]]; then

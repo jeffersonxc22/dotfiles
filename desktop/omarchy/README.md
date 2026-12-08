@@ -10,11 +10,13 @@ overrides pessoais, em `home/` (pacote Stow para `$HOME`):
 |---|---|
 | `home/.config/hypr/input.lua` | US International só nos teclados Logitech (US ANSI); o do notebook segue o layout do sistema (`br`) |
 | `home/.config/uwsm/env.d/20-dotfiles-para` | capturas em `~/Recursos/Imagens/Screenshots` e gravações em `~/Recursos/Vídeos/Screencasts` (vale no próximo login) |
+| `home/.config/uwsm/env.d/21-dotfiles-cursor` | cursor Future em toda sessão (`XCURSOR_THEME`); só o cursor, o tema e os ícones seguem os do Omarchy |
+| `home/.config/kitty/dotfiles.conf` | cursor beam com rastro no kitty; entra por uma linha `include dotfiles.conf` no `kitty.conf` do Omarchy, que continua o da distro |
 | `home/.config/hypr/bindings.lua` | atalhos pessoais por cima dos de fábrica (tabela abaixo) |
 | `home/.local/bin/dotfiles-show-desktop` | ação do Meta+D: esconde as janelas da área atual e, na segunda vez, traz de volta |
 
-`./install.sh desktop` faz os links, cria as pastas de captura, recarrega o
-Hyprland e falha se `hyprctl configerrors` apontar erro.
+`./install.sh desktop` faz os links, cria as pastas de captura, instala e
+aplica o cursor Future (`common/cursor.sh`), recarrega o Hyprland e falha se `hyprctl configerrors` apontar erro.
 
 ## Trazer outro arquivo para o repositório
 

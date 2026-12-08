@@ -1,0 +1,5 @@
+# Gerenciado pelos dotfiles (desktop/omarchy/home). Cursor Future
+# (common/cursor.sh instala em ~/.local/share/icons/Future-cursors).
+# Só o cursor: tema, ícones e o resto continuam os do Omarchy.
+# Este arquivo roda antes do desktop subir: só `export` simples aqui.
+export XCURSOR_THEME="Future-cursors"

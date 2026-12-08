@@ -29,7 +29,7 @@ pkg_install "${packages[@]}"
 step 2 "Ícones Hatter com as pastas do Tela e cursor Future"
 "$repo/common/theme-assets.sh"
 "$repo/desktop/gnome/icons.sh"
-"$repo/desktop/gnome/cursor.sh"
+"$repo/common/cursor.sh"
 
 step 3 "GNOME: áreas de trabalho, atalhos, fontes, papel de parede e terminal padrão"
 "$repo/desktop/gnome/apply.sh" --apply

@@ -46,11 +46,19 @@ if ! id -nG "$USER" | grep -qw docker; then
     ui_warn "usuário adicionado ao grupo docker: o docker sem sudo vale depois de reiniciar."
 fi
 
-step 3 "bash (da distro) com os dotfiles por cima"
+step 3 "bash (da distro) e kitty com os dotfiles por cima"
 # O ~/.bashrc é o do Omarchy e fica como está; só ganha a linha que carrega home/bash.
 bashrc="$HOME/.bashrc"
 hook='[[ -r ~/.config/bash/dotfiles.bash ]] && source ~/.config/bash/dotfiles.bash'
 grep -qxF "$hook" "$bashrc" 2>/dev/null || printf '\n# Dotfiles (home/bash)\n%s\n' "$hook" >>"$bashrc"
+
+# O kitty vira o terminal padrão (Meta+Enter). O ~/.config/kitty/kitty.conf é o
+# do Omarchy (criado aqui se faltar) e só ganha a linha que carrega o cursor
+# com rastro de desktop/omarchy/home/.config/kitty/dotfiles.conf.
+kittyconf="$HOME/.config/kitty/kitty.conf"
+[[ -e $kittyconf ]] || { mkdir -p "$HOME/.config/kitty"; cp "${OMARCHY_PATH:-/usr/share/omarchy}/config/kitty/kitty.conf" "$kittyconf"; }
+grep -qxF 'include dotfiles.conf' "$kittyconf" || printf '\n# Dotfiles (cursor com rastro)\ninclude dotfiles.conf\n' >>"$kittyconf"
+[[ $(xdg-terminal-exec --print-id 2>/dev/null) == kitty.desktop ]] || omarchy default terminal kitty
 
 step 4 "Stow dos dotfiles"
 "$repo/deploy.sh"

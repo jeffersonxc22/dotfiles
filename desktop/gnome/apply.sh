@@ -112,7 +112,7 @@ echo "== Fontes, ícones, cursor e tema GTK"
 # Ícones: Hatter-Tela (icons.sh desta pasta: o Hatter com as pastas do Tela).
 # Sem ele o GNOME fica com o padrão.
 [[ -f $HOME/.local/share/icons/Hatter-Tela/index.theme ]] && gs "$iface" icon-theme Hatter-Tela
-# Cursor: Future (cursor.sh desta pasta); sem ele, o Catppuccin dos outros desktops.
+# Cursor: Future (common/cursor.sh); sem ele, o Catppuccin dos outros desktops.
 for cursor in Future-cursors catppuccin-mocha-sapphire-cursors; do
     if [[ -f $HOME/.local/share/icons/$cursor/index.theme ]]; then
         gs "$iface" cursor-theme "$cursor"

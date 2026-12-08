@@ -25,3 +25,6 @@ check "Meta+Shift+Alt+S alterna o scratchpad" bound 73 S "Alternar scratchpad"
 check "Meta+Shift+S abre as configurações" bound 65 S "Configurações"
 check "Meta+I abre o Herdr" bound 64 I "Herdr"
 check "cmd herdr" command -v herdr
+check "cursor Future instalado" test -d "$HOME/.local/share/icons/Future-cursors/cursors"
+check "cursor Future nos apps GTK" bash -c '[[ $(gsettings get org.gnome.desktop.interface cursor-theme) == *Future-cursors* ]]'
+check "cursor Future na sessão (XCURSOR_THEME; vale no próximo login)" bash -c '[[ $(systemctl --user show-environment | grep "^XCURSOR_THEME=") == *Future-cursors* ]]'

@@ -8,7 +8,7 @@ aplicado com `gsettings` por `apply.sh`.
 |---|---|
 | `install.sh` | chamado por `./install.sh desktop`: pacotes do desktop, ícones/cursor e `apply.sh` |
 | `icons.sh` | baixa o Hatter e o Tela e monta o tema Hatter-Tela: o Hatter com as pastas do Tela (ver abaixo) |
-| `cursor.sh` | instala o cursor Future (yeyushengfan258/Future-cursors, commit pinado) |
+| `../../common/cursor.sh` | instala o cursor Future (yeyushengfan258/Future-cursors, commit pinado) |
 | `gtk-theme.sh` | instala o tema GTK Colloid-Dark-Catppuccin (vinceliuice/Colloid-gtk-theme com o tweak catppuccin, commit pinado; precisa do `sassc`) pelo instalador do projeto, que também grava `gtk.css` em `~/.config/gtk-4.0` (apps libadwaita); o GNOME não o usa mais (fica no Adwaita), só o Cinnamon |
 | `login-cursor.sh` | com sudo, à parte: leva o tema para a tela de login do GDM: cursor Future, realce verde e papel de parede com blur (`--undo` desfaz) |
 | `apply.sh --apply` | áreas de trabalho, atalhos, fontes, ícones, cursor, papel de parede, terminal padrão |

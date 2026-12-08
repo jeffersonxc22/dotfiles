@@ -52,7 +52,7 @@ user="${SUDO_USER:-}"
 [[ -n $user && $user != root ]] || die "rode com sudo a partir do seu usuário."
 src="$(getent passwd "$user" | cut -d: -f6)/.local/share/icons/$theme"
 [[ -f $src/index.theme && -d $src/cursors ]] \
-    || die "$src não existe; rode ./desktop/gnome/cursor.sh antes (sem sudo)."
+    || die "$src não existe; rode ./common/cursor.sh antes (sem sudo)."
 [[ -f $packaged ]] || die "$packaged não existe: este GDM não usa o perfil dconf 'gdm'; nada foi alterado."
 
 echo "== Tema em $dest"
