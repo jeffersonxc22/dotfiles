@@ -5,7 +5,7 @@ Configuração para quatro máquinas. A principal é o CachyOS com GNOME; Omarch
 
 O repositório é separado em três camadas independentes:
 
-- **comum**: vale para qualquer máquina (Neovim, Starship, mise, git, fontes, keyd, ícones, cursor, PARA);
+- **comum**: vale para qualquer máquina (Neovim, Starship, mise, git, fontes, keyd, ícones, cursor, pastas da home);
 - **distro**: como instalar naquela distro (gerenciador de pacotes, drivers, repositórios, shell);
 - **desktop**: tema, atalhos e áreas de trabalho daquela interface, em qualquer distro.
 
@@ -23,7 +23,7 @@ do próprio Omarchy). Ele usa `common/` e as duas pastas dele, nada de `distro/c
 |---|---|---|
 | `home/` | comum | pacotes GNU Stow para `$HOME`: `nvim starship git mise fontconfig kitty zsh fish bash` |
 | `system/keyd/` | comum | pacote Stow para `/etc` (teclados Logitech; ver `system/keyd/README.md`); não usado no Omarchy |
-| `common/` | comum | `env.sh` (detecta distro, desktop e shell), `common.sh` e `lib.sh` (funções), `ui.sh`, `packages.txt`, `keyd.sh`, `para.sh`, `theme-assets.sh` (ícones Slot e cursor Catppuccin), `nvidia-container-toolkit.sh`, `zsh-plugins.sh`, `verify.sh`, `wallpaper.jpg` |
+| `common/` | comum | `env.sh` (detecta distro, desktop e shell), `common.sh` e `lib.sh` (funções), `ui.sh`, `packages.txt`, `keyd.sh`, `home.sh`, `theme-assets.sh` (ícones Slot e cursor Catppuccin), `nvidia-container-toolkit.sh`, `zsh-plugins.sh`, `verify.sh`, `wallpaper.jpg` |
 | `distro/cachyos/` | distro | `install.sh`, `packages.txt`, `verify.sh` |
 | `distro/omarchy/` | distro | `install.sh`, `packages.txt`, `verify.sh` |
 | `distro/fedora/` | distro | `install.sh`, `packages.txt`, `drivers.sh`, `kitty-official.sh`, `upgrade.sh`, `verify.sh` |
@@ -63,7 +63,7 @@ Onde cada coisa entra:
 ## Instalação
 
 ```sh
-git clone https://github.com/jeffersonxc22/dotfiles.git ~/Áreas/dotfiles && cd ~/Áreas/dotfiles
+git clone https://github.com/jeffersonxc22/dotfiles.git ~/Work/dotfiles && cd ~/Work/dotfiles
 ./install.sh
 ```
 
@@ -100,7 +100,7 @@ configurado. Nada disso é tocado:
 
 `distro/cachyos/install.sh`, 10 etapas: atualização (`pacman -Syu`), pacotes,
 NVIDIA Container Toolkit com CDI, conferência do fish e tema do bat, Stow,
-`mise install`, programas, keyd (pacote da distro), PARA e Tailscale (serviço
+`mise install`, programas, keyd (pacote da distro), pastas da home e Tailscale (serviço
 e regra do `ufw`; o login, `sudo tailscale up`, é manual).
 Depois `desktop/gnome/install.sh`, 5 etapas: pacotes do desktop, ícones e
 cursor, `apply.sh`, extensões do Shell (com gaps e tiling) e GSConnect
@@ -119,6 +119,12 @@ kitty, starship, Chrome e Obsidian. Nada disso é tocado:
   partir do tema ativo. Os pacotes `home/nvim`, `home/kitty` e `home/starship`
   não são ligados aqui (`home_packages` em `common/env.sh`): só `git`, `mise`,
   `fontconfig` e `bash`.
+- **fish:** é o shell que o kitty abre. A configuração é a da distro, pelo
+  pacote `omarchy-fish` (aliases e funções do Omarchy, fzf, mise, starship),
+  com `home/fish` por cima e o que falta em
+  `desktop/omarchy/home/.config/fish/conf.d/omarchy.fish`. O shell de login
+  continua o bash: a sessão e os scripts do Omarchy dependem dele. O
+  `omarchy-setup-fish` do pacote não é usado, porque troca o `~/.bashrc`.
 - **bash:** o `~/.bashrc` continua sendo o da distro e só ganha uma linha que
   carrega `~/.config/bash/dotfiles.bash` (`home/bash`), com o PATH, o
   `ssh-agent`, os aliases e as funções que as outras máquinas têm no fish e no zsh.
@@ -140,14 +146,14 @@ kitty, starship, Chrome e Obsidian. Nada disso é tocado:
   (`desktop/omarchy/home/.config/hypr/input.lua`), sem keyd.
 - **Atualização:** pelo `omarchy update` (snapshot e migrações); o instalador
   não roda `pacman -Syu`.
-- **PARA:** `~/Work/tries` (comando `try`) e `~/Games/vibes` (Game Vibes) têm o
-  caminho fixo no Omarchy e ficam fora das quatro pastas.
+- **Home:** pastas padrão em inglês na raiz e código em `~/Work`; `~/Work/tries`
+  (comando `try`) e `~/Games/vibes` (Game Vibes) têm o caminho fixo no Omarchy.
 
 `distro/omarchy/install.sh`, 8 etapas: pacotes, NVIDIA Container Toolkit com
 o runtime do Docker, linha do bash, Stow, `mise install`, programas (Slack, Claude Desktop e
-Cursor pelo pacman; Antigravity pelo instalador), PARA e Tailscale.
+Cursor pelo pacman; Antigravity pelo instalador; ZapZap pelo Flatpak do Flathub), pastas da home e Tailscale.
 Depois `desktop/omarchy/install.sh`, 3 etapas: links dos overrides, pastas de
-captura no PARA e conferência do Hyprland (ver `desktop/omarchy/README.md`).
+captura e conferência do Hyprland (ver `desktop/omarchy/README.md`).
 
 ### Fedora
 
@@ -173,7 +179,7 @@ captura no PARA e conferência do Hyprland (ver `desktop/omarchy/README.md`).
 | 11 | Terminal | kitty oficial como terminal padrão |
 | 12 | Programas | Firefox padrão, Chrome, Slack, Claude Code, Antigravity IDE e CLI, Cursor e Cursor CLI, Obsidian, Orca |
 | 13 | Teclado | keyd (teclados Logitech) |
-| 14 | Home PARA | só `Projetos`, `Áreas`, `Recursos`, `Arquivados` |
+| 14 | Pastas da home | pastas padrão em inglês e código em `~/Work` |
 
 Depois `desktop/kde/install.sh`, 5 etapas: pacotes do KDE, kitty seguindo as
 cores do KDE, tema (Layan + Catppuccin Mocha Sapphire, ícones, cursor, GTK,
@@ -185,7 +191,7 @@ Depois de terminar:
    (espere `modinfo -F version nvidia` mostrar a versão antes).
 2. Confira `common/verify.log`: o ideal é 0 FAIL.
 3. Ative o keyd (o install só cria o link, de propósito): `sudo systemctl enable --now keyd`.
-4. Coloque o vault do Hivemind em `~/Projetos/IA/hivemind`.
+4. Coloque o vault do Hivemind em `~/Work/IA/hivemind`.
 5. Para atualizar o kitty: `./distro/fedora/kitty-official.sh`.
 
 ### Pop!_OS
@@ -194,7 +200,7 @@ Instale pela ISO **NVIDIA** (o driver já vem pronto) e `sudo apt install -y git
 
 `distro/pop/install.sh`, 12 etapas: atualização, pacotes (com os atalhos `bat`
 e `fd` para `batcat` e `fdfind`), Docker com NVIDIA Container Toolkit, mise e
-starship, zsh, fonte, Stow, `mise install`, programas, editores, keyd e PARA.
+starship, zsh, fonte, Stow, `mise install`, programas, editores, keyd e pastas da home.
 Depois `desktop/cosmic/install.sh`, 2 etapas: pacotes do desktop e tema; no fim
 ele lista o que aplicar uma vez pela tela de Configurações (ver
 `desktop/cosmic/README.md`).

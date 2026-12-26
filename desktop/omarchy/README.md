@@ -9,9 +9,11 @@ overrides pessoais, em `home/` (pacote Stow para `$HOME`):
 | Arquivo | O que faz |
 |---|---|
 | `home/.config/hypr/input.lua` | US International só nos teclados Logitech (US ANSI); o do notebook segue o layout do sistema (`br`) |
-| `home/.config/uwsm/env.d/20-dotfiles-para` | capturas em `~/Recursos/Imagens/Screenshots` e gravações em `~/Recursos/Vídeos/Screencasts` (vale no próximo login) |
+| `home/.config/uwsm/env.d/20-dotfiles-capturas` | capturas em `~/Pictures/Screenshots` e gravações em `~/Videos/Screencasts` (vale no próximo login) |
 | `home/.config/uwsm/env.d/21-dotfiles-cursor` | cursor Future em toda sessão (`XCURSOR_THEME`); só o cursor, o tema e os ícones seguem os do Omarchy |
 | `home/.config/kitty/dotfiles.conf` | cursor beam com rastro no kitty; entra por uma linha `include dotfiles.conf` no `kitty.conf` do Omarchy, que continua o da distro |
+| `home/.config/fish/conf.d/omarchy.fish` | o que o pacote `omarchy-fish` não traz: editor e navegador do Omarchy, wrappers de conta dos agentes e as teclas padrão do fish no lugar das do vi |
+| `home/.config/wireplumber/wireplumber.conf.d/hdmi-nomes.conf` | nomes das saídas de som dos dois Odyssey G5 no WirePlumber: "HDMI Monitor Central" (o que tem a caixa) e "HDMI Monitor Direito" |
 | `home/.config/hypr/bindings.lua` | atalhos pessoais por cima dos de fábrica (tabela abaixo) |
 | `home/.local/bin/dotfiles-show-desktop` | ação do Meta+D: esconde as janelas da área atual e, na segunda vez, traz de volta |
 

@@ -77,7 +77,7 @@ EOF
 Agendado: $old → $new   ($old_home → $new_home)
 Nada mudou ainda. Feche seus programas e reinicie; no boot a troca é feita
 antes da tela de login. Depois entre como '$new' (mesma senha) e rode:
-    ~/Áreas/dotfiles/common/rename-user.sh --after
+    ~/Work/dotfiles/common/rename-user.sh --after
 Para desistir antes de reiniciar: sudo $self --cancel
 EOF
 }

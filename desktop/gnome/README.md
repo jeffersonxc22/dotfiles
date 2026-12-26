@@ -14,7 +14,7 @@ aplicado com `gsettings` por `apply.sh`.
 | `apply.sh --apply` | áreas de trabalho, atalhos, fontes, ícones, cursor, papel de parede, terminal padrão |
 | `extensions.sh` | instala (extensions.gnome.org) e habilita as extensões do Shell listadas nele; as preferências de cada uma não são versionadas |
 | `panel-text.sh` | texto e ícones pretos na barra superior, por uma extensão local só de CSS (`extensions/panel-black-text@dotfiles`) |
-| `gmerry.sh` | gaps e tiling, pela extensão GMerry (`gmerry@jeffersonxc22`), que mora em repositório próprio: usa `~/Áreas/gmerry`, clonando se faltar, e roda o `install.sh` de lá; grava também as opções da Rounded Window Corners para a janela maximizada manter cantos e sombra. Testes e preferências estão no README do GMerry |
+| `gmerry.sh` | gaps e tiling, pela extensão GMerry (`gmerry@jeffersonxc22`), que mora em repositório próprio: usa `~/Work/gmerry`, clonando se faltar, e roda o `install.sh` de lá; grava também as opções da Rounded Window Corners para a janela maximizada manter cantos e sombra. Testes e preferências estão no README do GMerry |
 | `gsconnect.sh` | extensão GSConnect (KDE Connect), portas no ufw e área de transferência automática (ver abaixo) |
 | `packages.<distro>.txt` | pacotes que só o GNOME precisa naquela distro |
 | `verify.sh` | conferências, chamadas por `./install.sh verify` |

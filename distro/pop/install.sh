@@ -113,7 +113,7 @@ have_pkg cursor || sudo apt-get install -y cursor
 step 11 "Teclado (keyd)"
 "$repo/common/keyd.sh"
 
-step 12 "Home no método PARA"
-"$repo/common/para.sh"
+step 12 "Pastas padrão da home"
+"$repo/common/home.sh"
 
 ui_done

@@ -1,0 +1,5 @@
+# Gerenciado pelos dotfiles (desktop/omarchy/home). Capturas de tela e
+# gravações nas pastas padrão (common/home.sh). Vale no próximo login.
+# Este arquivo roda antes do desktop subir: só `export` simples aqui.
+export OMASNAP_SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
+export OMARCHY_SCREENRECORD_DIR="$HOME/Videos/Screencasts"

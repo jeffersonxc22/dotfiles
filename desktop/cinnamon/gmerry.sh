@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Gaps e tiling no Cinnamon pela extensão GMerry, que mora em repositório
-# próprio (~/Áreas/gmerry) e tem uma versão para o Cinnamon na pasta cinnamon/.
+# próprio (~/Work/gmerry) e tem uma versão para o Cinnamon na pasta cinnamon/.
 # Atalhos, limitações e recuperação estão no README de lá. Aqui: clone e
 # instalação.
 #
 # Uso: ./desktop/cinnamon/gmerry.sh   (dentro da sessão Cinnamon; idempotente)
 set -euo pipefail
-gmerry="$HOME/Áreas/gmerry"
+gmerry="$HOME/Work/gmerry"
 
 # GIT_TERMINAL_PROMPT=0: sem o repositório no ar, o git pararia pedindo senha.
 if [[ ! -d $gmerry ]]; then

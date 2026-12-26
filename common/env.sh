@@ -4,7 +4,7 @@
 #
 #   $ID                 distro, de /etc/os-release (fedora, pop, cachyos, omarchy)
 #   dotfiles_desktop    kde | cosmic | gnome | cinnamon | omarchy | none, pela sessão gráfica atual
-#   dotfiles_shell      shell de login usado na distro (fish no CachyOS, bash no Omarchy, zsh nas outras)
+#   dotfiles_shell      shell de uso na distro (fish no CachyOS e no Omarchy, zsh nas outras)
 #   home_packages       pacotes Stow de home/ que valem para esta máquina
 
 # shellcheck disable=SC1091
@@ -26,10 +26,10 @@ dotfiles_desktop() {
 
 dotfiles_shell() {
     # O CachyOS já vem com fish configurado pela distro; mantemos.
-    # O Omarchy configura o bash (prompt, mise, zoxide, fzf); os dotfiles entram por cima.
+    # No Omarchy o fish é o shell que o kitty abre; o shell de login continua o
+    # bash da distro (a sessão e os scripts dela dependem dele).
     case $ID in
-        cachyos) echo fish ;;
-        omarchy) echo bash ;;
+        cachyos | omarchy) echo fish ;;
         *) echo zsh ;;
     esac
 }
@@ -37,7 +37,7 @@ dotfiles_shell() {
 home_packages() {
     # No Omarchy, nvim, kitty e starship ficam com a distro: ela gera as cores
     # deles a partir do tema ativo e os pacotes daqui fixariam o Catppuccin.
-    if [[ $ID == omarchy ]]; then printf '%s\n' git mise fontconfig bash; return; fi
+    if [[ $ID == omarchy ]]; then printf '%s\n' git mise fontconfig bash fish; return; fi
     echo nvim starship git mise fontconfig "$(dotfiles_shell)" | tr " " "\n"
     # No COSMIC o terminal é o do próprio desktop; nos outros é o kitty.
     [[ $(dotfiles_desktop) == cosmic ]] || echo kitty

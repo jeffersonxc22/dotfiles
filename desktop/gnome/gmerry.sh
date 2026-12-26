@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Gaps e tiling no GNOME pela extensão GMerry, que mora em repositório próprio
-# (~/Áreas/gmerry): reparte as janelas em BTree, como o Krohnkite, com animação,
+# (~/Work/gmerry): reparte as janelas em BTree, como o Krohnkite, com animação,
 # Monocle e um indicador na barra. Atalhos, preferências e testes estão no
 # README de lá. Aqui: as opções da Rounded Window Corners para a janela
 # maximizada manter os cantos, e a instalação do GMerry.
 #
 # Uso: ./desktop/gnome/gmerry.sh   (dentro da sessão GNOME; idempotente)
 set -euo pipefail
-gmerry="$HOME/Áreas/gmerry"
+gmerry="$HOME/Work/gmerry"
 
 # Maximizada de verdade, a janela perde cantos arredondados e sombra (é o app
 # que os desenha). A Rounded Window Corners Reborn (extensions.sh) recorta os

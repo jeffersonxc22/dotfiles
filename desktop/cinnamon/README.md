@@ -9,7 +9,7 @@ dconf, nos schemas `org.cinnamon.*`, e são aplicadas com `gsettings` por `apply
 | `install.sh` | chamado por `./install.sh desktop`: pacotes, ícones e cursor (scripts de `desktop/gnome`), `spices.sh`, `gmerry.sh` e `apply.sh` |
 | `apply.sh --apply` | áreas de trabalho, atalhos, fontes, ícones, cursor, papel de parede, terminal padrão |
 | `spices.sh` | baixa do cinnamon-spices.linuxmint.com a extensão Rounded Corners; o `apply.sh` a habilita e configura |
-| `gmerry.sh` | clona `~/Áreas/gmerry` se faltar e roda o `cinnamon/install.sh` de lá: gaps e tiling pelo GMerry |
+| `gmerry.sh` | clona `~/Work/gmerry` se faltar e roda o `cinnamon/install.sh` de lá: gaps e tiling pelo GMerry |
 | `packages.<distro>.txt` | pacotes que só o Cinnamon precisa naquela distro |
 | `verify.sh` | conferências, chamadas por `./install.sh verify` |
 

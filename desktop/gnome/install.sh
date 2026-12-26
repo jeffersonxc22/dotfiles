@@ -42,4 +42,4 @@ step 4 "Extensões do GNOME Shell, texto preto na barra superior e GMerry (gaps 
 step 5 "GSConnect (KDE Connect): extensão, firewall e área de transferência"
 "$repo/desktop/gnome/gsconnect.sh"
 
-ui_done "O GMerry (tiling) carrega no próximo login; Meta+T ou o ícone do barco na barra o desligam (ver ~/Áreas/gmerry/README.md)."
+ui_done "O GMerry (tiling) carrega no próximo login; Meta+T ou o ícone do barco na barra o desligam (ver ~/Work/gmerry/README.md)."
