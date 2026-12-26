@@ -7,9 +7,16 @@ check "configs de nvim, kitty e starship são as da distro (sem link dos dotfile
     for f in "$HOME/.config/nvim/init.lua" "$HOME/.config/kitty/kitty.conf" "$HOME/.config/starship.toml"; do
         [[ -e $f && ! -L $f ]] || { echo "$f"; exit 1; }
     done'
+check "shell de login continua o bash" bash -c '[[ $(getent passwd "$USER" | cut -d: -f7) == */bash ]]'
+check "pacote omarchy-fish (fish configurado pela distro)" pacman -Qq omarchy-fish
+check "kitty abre o fish" grep -qx 'shell /usr/bin/fish' "$HOME/.config/kitty/dotfiles.conf"
+check "bash carrega sem erro" bash -ic 'exit'
+check "fish com o ambiente do Omarchy (EDITOR, BAT_THEME)" fish -ic '[ "$EDITOR" = "omarchy-launch-editor --inline" ]; and [ "$BAT_THEME" = ansi ]'
+check "fish: agentes pelos wrappers de conta do Omarchy" fish -ic 'emit fish_prompt; string match -q "*/omarchy/agent-accounts/bin/claude" (command -v claude)'
 check "kitty é o terminal padrão" bash -c '[[ $(xdg-terminal-exec --print-id) == kitty.desktop ]]'
 check "kitty.conf do Omarchy carrega o cursor dos dotfiles" grep -qxF 'include dotfiles.conf' "$HOME/.config/kitty/kitty.conf"
 for c in kitty docker claude-desktop obsidian; do check "cmd $c" command -v "$c"; done
+check "ZapZap (Flatpak)" flatpak info com.rtosta.zapzap
 check "docker compose" docker compose version
 check "docker.socket ativo" systemctl is-active docker.socket
 check "usuário no grupo docker (docker sem sudo)" bash -c 'id -nG "$USER" | grep -qw docker'

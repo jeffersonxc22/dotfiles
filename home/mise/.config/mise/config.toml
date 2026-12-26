@@ -4,13 +4,16 @@
 [tools]
 usage = { version = "latest", workflow = "publish-cli.yml" }
 go = "latest"
-node = "24"
+node = "latest"
 python = "3"
 java = "25"
 gcloud = "latest"
 maven = "latest"
 rust = "latest"
 uv = "latest"
+kubectl = "1.35.11"
 
 [env]
-HIVEMIND_VAULT_PATH = "{{env.HOME}}/Projetos/IA/hivemind"
+HIVEMIND_VAULT_PATH = "{{env.HOME}}/Work/IA/hivemind"
+# Fora do $HOME: o padrão do Go (~/go) polui a home.
+GOPATH = "{{env.HOME}}/.local/share/go"

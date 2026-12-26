@@ -30,7 +30,8 @@ check "keyd ativo e casando o MX Mechanical" bash -c 'systemctl is-active -q key
 fi
 check "fzf >= 0.48 (fzf --$shell)" fzf "--$shell"
 check "nvim versão" nvim --version
-check "shell padrão é $shell" bash -c '[[ $(getent passwd "$USER" | cut -d: -f7) == */$1 ]]' _ "$shell"
+# No Omarchy o shell de login continua o bash; o fish é o que o kitty abre (distro/omarchy/verify.sh).
+[[ $ID == omarchy ]] || check "shell padrão é $shell" bash -c '[[ $(getent passwd "$USER" | cut -d: -f7) == */$1 ]]' _ "$shell"
 echo "## Stow"
 all_linked() { # all_linked <dir do pacote>: todo arquivo do pacote é link para o repositório
     local f
@@ -44,7 +45,7 @@ echo "## Shell ($shell)"
 if [[ $shell == fish ]]; then
     check "fish carrega sem erro" fish -ic 'exit'
     check "config.fish da distro preservado" bash -c '[[ ! -L $HOME/.config/fish/config.fish ]]'
-    check "funções e aliases dos dotfiles" fish -ic 'emit fish_prompt; functions -q podman-gpu git-use-ssh dotfiles'
+    check "funções e aliases dos dotfiles" fish -ic 'emit fish_prompt; functions -q podman-gpu docker-gpu git-use-ssh dotfiles'
     check "prompt é o starship" fish -ic 'emit fish_prompt; functions fish_prompt | string match -q "*starship*"'
     check "BAT_THEME existe" fish -ic 'bat --list-themes | grep -qx "$BAT_THEME"'
 elif [[ $shell == bash ]]; then
@@ -107,24 +108,13 @@ else
     check "contêiner Podman enxerga a GPU" timeout 300 podman run --rm --device nvidia.com/gpu=all --security-opt=label=disable docker.io/library/ubuntu:24.04 nvidia-smi -L
 fi
 fi
-echo "## Home PARA"
-for d in Projetos Áreas Recursos Arquivados; do check "~/$d" test -d "$HOME/$d"; done
-check "~/Desktop em Áreas" test -d "$HOME/Áreas/Desktop"
-check "~/Público em Projetos" test -d "$HOME/Projetos/Público"
-check "~/Documentos em Áreas" test -d "$HOME/Áreas/Documentos"
-for d in Downloads Imagens Músicas Vídeos Modelos; do
-    check "~/$d em Recursos" test -d "$HOME/Recursos/$d"
+echo "## Home"
+for d in Desktop Downloads Documents Music Pictures Videos Templates Public Work; do
+    check "~/$d" test -d "$HOME/$d"
 done
-check "XDG_DESKTOP_DIR em Áreas" test "$(xdg-user-dir DESKTOP)" = "$HOME/Áreas/Desktop"
-check "XDG_DOCUMENTS_DIR em Áreas" test "$(xdg-user-dir DOCUMENTS)" = "$HOME/Áreas/Documentos"
-check "XDG_PROJECTS_DIR em Projetos" test "$(xdg-user-dir PROJECTS)" = "$HOME/Projetos"
-check "XDG_PUBLICSHARE_DIR em Projetos" test "$(xdg-user-dir PUBLICSHARE)" = "$HOME/Projetos/Público"
-for k in DOWNLOAD MUSIC PICTURES VIDEOS TEMPLATES; do
-    check "XDG_${k}_DIR em Recursos" bash -c '[[ $(xdg-user-dir "$1") == "$HOME/Recursos/"* ]]' _ "$k"
-done
-for d in Desktop Documents Downloads Music Pictures Projects Public Templates Videos \
-    "Área de trabalho" "Área de Trabalho" Documentos Música Músicas Imagens Público Modelos Vídeos; do
-    check "sem ~/$d" test ! -e "$HOME/$d"
+for kv in DESKTOP=Desktop DOWNLOAD=Downloads DOCUMENTS=Documents PROJECTS=Work MUSIC=Music \
+    PICTURES=Pictures VIDEOS=Videos TEMPLATES=Templates PUBLICSHARE=Public; do
+    check "XDG_${kv%%=*}_DIR em ~/${kv#*=}" test "$(xdg-user-dir "${kv%%=*}")" = "$HOME/${kv#*=}"
 done
 echo "## Resumo: $ok OK, $fail FAIL"
 } | tee "$log"

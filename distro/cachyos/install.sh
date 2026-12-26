@@ -73,8 +73,8 @@ ui_warn "Orca não é instalado no CachyOS (sem pacote oficial); veja https://or
 step 8 "Teclado (keyd, pacote da distro)"
 KEYD_FROM_DISTRO=1 "$repo/common/keyd.sh"
 
-step 9 "Home no método PARA"
-"$repo/common/para.sh"
+step 9 "Pastas padrão da home"
+"$repo/common/home.sh"
 
 step 10 "Tailscale"
 sudo systemctl enable --now tailscaled

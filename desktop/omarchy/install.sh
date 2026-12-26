@@ -20,9 +20,9 @@ step 1 "Links dos overrides (desktop/omarchy/home)"
 # O deploy.sh chama o pre-deploy.sh, que guarda os arquivos de fábrica substituídos.
 "$repo/deploy.sh"
 
-step 2 "Pastas de captura dentro do PARA"
-# O Omarchy pede que a pasta de gravações exista (uwsm/env.d/20-dotfiles-para).
-mkdir -p "$HOME/Recursos/Imagens/Screenshots" "$HOME/Recursos/Vídeos/Screencasts"
+step 2 "Pastas de captura"
+# O Omarchy pede que a pasta de gravações exista (uwsm/env.d/20-dotfiles-capturas).
+mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Videos/Screencasts"
 
 step 3 "Cursor Future (só o cursor; tema e ícones seguem os do Omarchy)"
 # O tema vale em toda sessão pelo uwsm/env.d/21-dotfiles-cursor; aqui ele é

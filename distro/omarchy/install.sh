@@ -46,7 +46,7 @@ if ! id -nG "$USER" | grep -qw docker; then
     ui_warn "usuário adicionado ao grupo docker: o docker sem sudo vale depois de reiniciar."
 fi
 
-step 3 "bash (da distro) e kitty com os dotfiles por cima"
+step 3 "bash (da distro), fish e kitty com os dotfiles por cima"
 # O ~/.bashrc é o do Omarchy e fica como está; só ganha a linha que carrega home/bash.
 bashrc="$HOME/.bashrc"
 hook='[[ -r ~/.config/bash/dotfiles.bash ]] && source ~/.config/bash/dotfiles.bash'
@@ -66,15 +66,21 @@ step 4 "Stow dos dotfiles"
 step 5 "Ferramentas do mise (home/mise/.config/mise/config.toml)"
 mise install
 
-step 6 "Programas: Slack, Claude Code, Claude Desktop, Cursor, Antigravity e Obsidian"
+step 6 "Programas: Slack, Claude Code, Claude Desktop, Cursor, Antigravity, Obsidian e ZapZap"
 # O navegador padrão é o Chrome que a distro instala: não é trocado.
 [[ $(xdg-settings get default-web-browser 2>/dev/null) != *firefox* ]] \
     || ui_warn "o navegador padrão é o Firefox; para voltar ao Chrome: omarchy default browser chrome"
 pkg_install claude-code claude-desktop cursor-bin slack-desktop obsidian
 install_editors
+# ZapZap (WhatsApp): Flatpak do Flathub, não há pacote nos repositórios. O
+# flatpak vem de common/packages.txt; o Flathub entra como remoto do usuário.
+if ! flatpak info com.rtosta.zapzap >/dev/null 2>&1; then
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user -y --noninteractive flathub com.rtosta.zapzap
+fi
 
-step 7 "Home no método PARA"
-"$repo/common/para.sh"
+step 7 "Pastas padrão da home"
+"$repo/common/home.sh"
 
 step 8 "Tailscale"
 sudo systemctl enable --now tailscaled
@@ -83,4 +89,4 @@ if command -v ufw >/dev/null; then sudo ufw allow in on tailscale0 >/dev/null; f
 # O login abre um link no navegador; fica para você.
 tailscale status >/dev/null 2>&1 || ui_warn "Tailscale sem login: rode 'sudo tailscale up' e abra o link."
 
-ui_done "Abra um terminal novo para valer o bash com os dotfiles."
+ui_done "Abra um kitty novo para valer o fish com os dotfiles."

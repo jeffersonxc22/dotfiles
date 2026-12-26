@@ -13,6 +13,12 @@ inter-font
 # Contêineres: o Docker já vem com a distro (nvidia-container-toolkit entra no
 # install.sh só se houver GPU NVIDIA).
 
+# Shell de uso: o fish, que o kitty abre (o shell de login continua o bash).
+# omarchy-fish é a configuração de fish da distro (aliases, funções, fzf, mise,
+# starship); o omarchy-setup-fish dele não é usado.
+fish
+omarchy-fish
+
 # Terminal: o kitty, com a configuração que o Omarchy entrega para ele
 # (/etc/xdg/kitty e ~/.config/kitty/kitty.conf); o padrão de fábrica é o foot.
 kitty

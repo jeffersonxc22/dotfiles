@@ -6,8 +6,8 @@ check "teclado do notebook no layout do sistema (br)" bash -c 'hyprctl devices |
 # Só confere os Logitech que estiverem conectados agora.
 check "teclados Logitech conectados em US International" bash -c '
     hyprctl devices | grep -A1 -E "^\s+mx-.*keyboard$" | grep "rules:" | grep -v "l \"us\", v \"intl\"" | grep -q . && exit 1; exit 0'
-check "pasta de capturas no PARA" test -d "$HOME/Recursos/Imagens/Screenshots"
-check "pasta de gravações no PARA" test -d "$HOME/Recursos/Vídeos/Screencasts"
+check "pasta de capturas" test -d "$HOME/Pictures/Screenshots"
+check "pasta de gravações" test -d "$HOME/Videos/Screencasts"
 # Atalhos pessoais (home/.config/hypr/bindings.lua): confere a tecla e a ação carregadas no Hyprland.
 bound() { # bound <modmask> <tecla> <descrição>
     hyprctl binds -j | jq -e --argjson m "$1" --arg k "$2" --arg d "$3" \

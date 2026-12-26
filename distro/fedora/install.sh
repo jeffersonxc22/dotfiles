@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Parte de distro do Fedora, na ordem: dnf → sistema/drivers → pacotes →
 # NVIDIA/Podman (CDI) → mise/starship → shell → dotfiles → ferramentas →
-# kitty → programas → teclado → PARA.
+# kitty → programas → teclado → pastas da home.
 # O que é da interface (tema, atalhos, áreas de trabalho) fica em
 # desktop/<desktop>/install.sh e roda depois, chamado pelo ./install.sh.
 # Sempre de forma oficial: pacote do Fedora, repositório do fabricante ou,
@@ -118,7 +118,7 @@ fi
 step 13 "Teclado (keyd)"
 "$repo/common/keyd.sh"
 
-step 14 "Home no método PARA"
-"$repo/common/para.sh"
+step 14 "Pastas padrão da home"
+"$repo/common/home.sh"
 
 ui_done

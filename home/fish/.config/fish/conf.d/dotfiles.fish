@@ -55,7 +55,7 @@ function __dotfiles_late --on-event fish_prompt
     # Atalhos de configuração
     alias fishconfig '$EDITOR ~/.config/fish/conf.d/dotfiles.fish'
     alias nvimconfig '$EDITOR ~/.config/nvim'
-    alias dotfiles 'cd ~/Áreas/dotfiles'
+    alias dotfiles 'cd ~/Work/dotfiles'
 
     command -q fzf; and fzf --fish | source # Ctrl-T, Ctrl-R, Alt-C
     command -q zoxide; and zoxide init fish | source
