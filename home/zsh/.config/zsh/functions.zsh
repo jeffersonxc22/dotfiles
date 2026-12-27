@@ -39,3 +39,11 @@ docker-gpu() {
         sudo docker run --rm --gpus all "$@"
     fi
 }
+
+# Onde existe o grupo agentes.slice (distro/linuxmint), o Claude abre nele, com teto de memória.
+if [[ -f ~/.config/systemd/user/agentes.slice ]]; then
+    claude() {
+        # OOMPolicy: morre só o processo que estourou, não a sessão inteira.
+        systemd-run --user --scope --quiet --collect --slice=agentes.slice -p OOMPolicy=continue -- claude "$@"
+    }
+fi

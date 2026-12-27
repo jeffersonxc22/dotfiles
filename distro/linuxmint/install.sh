@@ -90,6 +90,10 @@ install_mono_font
 step 7 "Stow dos dotfiles"
 "$repo/deploy.sh"
 
+# Teto de memória do Claude Code (12 GB); a função claude do zsh usa este grupo.
+install -Dm644 "$repo/distro/linuxmint/agentes.slice" "$HOME/.config/systemd/user/agentes.slice"
+systemctl --user daemon-reload
+
 step 8 "Ferramentas do mise (home/mise/.config/mise/config.toml)"
 mise install
 

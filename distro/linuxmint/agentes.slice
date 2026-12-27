@@ -1,0 +1,10 @@
+# Grupo das sessões do Claude Code e de tudo que elas abrem (função claude em
+# home/zsh/.config/zsh/functions.zsh). O teto é a soma de todas as sessões: ao
+# estourar, o kernel encerra um processo daqui, e não o navegador ou o desktop.
+[Unit]
+Description=Agentes de IA, com teto de memória
+
+[Slice]
+MemoryMax=12G
+# Sem swap: com ela, o excesso iria para o disco e travaria a máquina.
+MemorySwapMax=0
