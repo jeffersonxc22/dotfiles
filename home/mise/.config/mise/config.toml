@@ -12,6 +12,7 @@ maven = "latest"
 rust = "latest"
 uv = "latest"
 kubectl = "1.35.11"
+jq = "latest" # usado pelos hooks e pela status line do harness (common/harness.sh)
 
 [env]
 # ~/Projetos no Linux Mint; ~/Work/IA nas outras máquinas.

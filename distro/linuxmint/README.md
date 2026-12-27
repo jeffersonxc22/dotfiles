@@ -13,6 +13,8 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
 - **Pastas da home:** em português; o `common/home.sh` não roda. O código fica em
   `~/Projetos`: o GMerry (clonado pelo instalador), o `harness` e o vault do Hivemind (`~/Projetos/hivemind`),
   que são privados e você clona à mão.
+- **Harness no Claude Code:** depois de clonar, rode `./common/harness.sh` (regras, skills,
+  status line, settings e mods; pode repetir). O RTK é à parte: ver o `INSTALL.md` do harness.
 - **Navegador padrão**, driver NVIDIA e Claude Code (instalação nativa em `~/.local/bin`).
 
 Claude Desktop, Cursor e Orca são opcionais:
