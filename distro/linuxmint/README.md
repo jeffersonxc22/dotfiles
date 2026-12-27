@@ -5,10 +5,15 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
 
 ## O que fica como o Mint entrega
 
-- **Visual:** painel, tema, ícones, fontes e papel de parede do Mint. Dos dotfiles vêm os
+- **Visual:** painel, fontes e ícones do Mint. Dos dotfiles vêm os
   atalhos, as 10 áreas de trabalho, o GMerry, o foco que segue o mouse, o cursor em tamanho
   20, o efeito de abrir e fechar e os cantos de 8 px iguais em todas as janelas
   (`desktop/cinnamon/linuxmint/` e a extensão Rounded Corners).
+- **Tema e cor:** barra e menus no tema `cinnamon`, aplicativos e pastas no azul do Mint-Y, papel
+  de parede `common/wallpaper.jpg`. Para outra cor, troque só o tema dos aplicativos e os ícones: escolher
+  a cor em Configurações → Temas devolve a barra ao Mint-Y.
+- **Tela de login:** `desktop/cinnamon/linuxmint/login.sh` copia o papel de parede, a cor e a foto
+  (`~/.face`) e fixa a escala normal. Rode de novo depois de trocar um deles.
 - **Terminal:** Velocitty (sem kitty).
 - **Pastas da home:** em português; o `common/home.sh` não roda. O código fica em
   `~/Projetos`: o GMerry (clonado pelo instalador), o `harness` e o vault do Hivemind (`~/Projetos/hivemind`),

@@ -16,7 +16,7 @@ check "Meta+L bloqueia (sem o Melange na mesma tecla)" bash -c '[[ $(gsettings g
 [[ $ID == linuxmint ]] || check "ícones Hatter-Tela" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface icon-theme) == *Hatter-Tela* ]]'
 [[ $ID == linuxmint ]] || check "cursor Future" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface cursor-theme) == *Future-cursors* ]]'
 [[ $ID == linuxmint ]] || check "fonte Inter (interface, barra de título e área de trabalho)" bash -c 'for k in "org.cinnamon.desktop.interface font-name" "org.cinnamon.desktop.wm.preferences titlebar-font" "org.nemo.desktop font"; do [[ $(gsettings get $k) == *Inter* ]] || { echo "$k"; exit 1; }; done'
-[[ $ID == linuxmint ]] || check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.cinnamon.desktop.background picture-uri; gsettings get org.cinnamon.desktop.background picture-uri-list 2>/dev/null) == *backgrounds/dotfiles.jpg* ]]'
+check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.cinnamon.desktop.background picture-uri; gsettings get org.cinnamon.desktop.background picture-uri-list 2>/dev/null) == *backgrounds/dotfiles.jpg* ]]'
 [[ $ID == linuxmint ]] || check "tema Colloid-Dark-Catppuccin (GTK, Cinnamon e bordas)" bash -c 'for k in "org.cinnamon.desktop.interface gtk-theme" "org.cinnamon.theme name" "org.cinnamon.desktop.wm.preferences theme"; do [[ $(gsettings get $k) == *Colloid-Dark-Catppuccin* ]] || { echo "$k"; exit 1; }; done'
 check "apps recebem a preferência de tema escuro (portal xapp)" bash -c '[[ $(gsettings get org.x.apps.portal color-scheme) == *prefer-dark* ]]'
 check "cantos arredondados: extensão instalada e habilitada" bash -c '[[ -d $HOME/.local/share/cinnamon/extensions/RoundedCorners@klangman && $(gsettings get org.cinnamon enabled-extensions) == *RoundedCorners@klangman* ]]'
@@ -25,6 +25,12 @@ if command -v vicinae >/dev/null; then
     check "Meta e Meta+Espaço abrem o Vicinae, com o servidor ativo e sem layer-shell" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.custom-keybinding:/org/cinnamon/desktop/keybindings/custom-keybindings/dotfiles-vicinae/ binding) == *Super_L*"<Super>space"* ]] && systemctl --user is-active -q vicinae && vicinae ping >/dev/null && grep -q layer_shell "$HOME/.config/vicinae/settings.json"'
 else
     check "Meta+Espaço abre o menu" bash -c 'f=$(ls "$HOME"/.config/cinnamon/spices/menu@cinnamon.org/*.json | tail -1); python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"overlay-key\"][\"value\"] == \"Super_L::<Super>space\"))" "$f"'
+fi
+if [[ $ID == linuxmint ]]; then
+    check "tema cinnamon com destaque azul do Mint" bash -c '[[ $(gsettings get org.cinnamon.theme name) == *"cinnamon"* && $(gsettings get org.cinnamon.desktop.interface gtk-theme) == *Mint-Y-Dark-Blue* && $(gsettings get org.cinnamon.desktop.interface icon-theme) == *Mint-Y-Blue* ]]'
+    check "cor de destaque no bloqueio (extensão destaque@kode-d-xeno)" bash -c '[[ -f $HOME/.local/share/cinnamon/extensions/destaque@kode-d-xeno/extension.js && $(gsettings get org.cinnamon enabled-extensions) == *destaque@kode-d-xeno* ]]'
+    check "símbolo na pasta dos dotfiles" bash -c '[[ -f $HOME/.local/share/icons/Mint-Y-Blue/places/48/folder-script.png && $(gio info -a metadata::custom-icon-name "$1") == *folder-script* ]]' _ "$repo"
+    check "tela de login: papel de parede e escala normal (desktop/cinnamon/linuxmint/login.sh)" bash -c '[[ -r /usr/share/backgrounds/dotfiles-login ]] && grep -qx "enable-hidpi=off" /etc/lightdm/slick-greeter.conf'
 fi
 [[ $ID != linuxmint ]] || check "cantos de 8 px iguais em todas as janelas (CSS do GTK e Rounded Corners)" bash -c 'for v in 3 4; do cmp "$1/desktop/cinnamon/linuxmint/gtk-$v.0.css" "$HOME/.config/gtk-$v.0/gtk.css" || exit 1; done; python3 -c "import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"corner-radius\"][\"value\"] != 8)" "$HOME/.config/cinnamon/spices/RoundedCorners@klangman/RoundedCorners@klangman.json"' _ "$repo"
 check "o foco segue o mouse" bash -c '[[ $(gsettings get org.cinnamon.desktop.wm.preferences focus-mode) == *sloppy* ]]'

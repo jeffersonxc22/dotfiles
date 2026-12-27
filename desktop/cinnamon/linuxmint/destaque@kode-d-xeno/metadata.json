@@ -1,0 +1,7 @@
+{
+    "uuid": "destaque@kode-d-xeno",
+    "name": "Cor de destaque no bloqueio",
+    "description": "Aplica na tela de bloqueio a cor de destaque escolhida em Temas, que o tema cinnamon não segue",
+    "version": "1.0",
+    "cinnamon-version": ["6.8"]
+}

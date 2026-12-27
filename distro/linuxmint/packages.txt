@@ -10,6 +10,8 @@ zsh-syntax-highlighting
 # Nomes próprios do Debian/Ubuntu
 fd-find
 python3
+# ícones das pastas Projetos e dotfiles (desktop/cinnamon/linuxmint/icones-pasta.py)
+python3-pil
 gh
 
 # Fontes

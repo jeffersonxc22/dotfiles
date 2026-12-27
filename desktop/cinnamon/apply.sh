@@ -13,9 +13,9 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../../common/env.sh
 source "$repo/common/env.sh"
-# No Linux Mint o visual é o padrão da distro (painel, tema, fontes, ícones, papel de
-# parede); daqui vêm os atalhos, as áreas de trabalho, os cantos de 8 px iguais em todas
-# as janelas, o tamanho do cursor e o efeito de abrir e fechar.
+# No Linux Mint o painel, as fontes e os ícones são os da distro; daqui vêm os atalhos, as
+# áreas de trabalho, o tema "cinnamon" (menu solto da barra), a cor de destaque azul, o papel
+# de parede, os cantos de 8 px iguais em todas as janelas, o cursor e o efeito de abrir e fechar.
 if [[ $ID == linuxmint ]]; then stock=1; else stock=; fi
 if [[ ${1:-} != --apply || $# != 1 ]]; then
     echo 'Uso: ./desktop/cinnamon/apply.sh --apply (sessão Cinnamon ativa; altera atalhos, áreas de trabalho e aparência)'
@@ -118,6 +118,17 @@ if os.path.isdir(f"{share}/extensions/RoundedCorners@klangman"):
     if "RoundedCorners@klangman" not in exts:
         gset("org.cinnamon", "enabled-extensions", str(exts + ["RoundedCorners@klangman"]))
 
+# Cor de destaque na tela de bloqueio, que o tema "cinnamon" não segue (só Linux Mint).
+if stock:
+    uuid = "destaque@kode-d-xeno"
+    link = f"{share}/extensions/{uuid}"
+    os.makedirs(f"{share}/extensions", exist_ok=True)
+    if not os.path.islink(link):
+        os.symlink(os.path.join(os.environ["REPO"], "desktop/cinnamon/linuxmint", uuid), link)
+    exts = glist("enabled-extensions")
+    if uuid not in exts:
+        gset("org.cinnamon", "enabled-extensions", str(exts + [uuid]))
+
 menu = [] if shutil.which("vicinae") else ["menu@cinnamon.org"]
 if not stock:
     # Applet das áreas em grade: symlink para o repo. O painel sobe para 56 px para
@@ -179,6 +190,7 @@ menu_key = "Super_L::<Super>space"  # Meta sozinho abre o menu; Meta+Espaço ent
 for applet, key, value in [option for option in [
     ("menu@cinnamon.org", "overlay-key", menu_key),
     ("menu@cinnamon.org", "show-avatar", True),       # foto de perfil (~/.face) no topo da barra lateral
+    ("menu@cinnamon.org", "show-sidebar", True),
     ("menu@cinnamon.org", "menu-custom", True),       # só o logo do Cinnamon, sem o texto "Menu"
     ("menu@cinnamon.org", "menu-label", ""),
     # O padrão usa Meta+1…9 para abrir o N-ésimo app da lista de janelas.
@@ -193,7 +205,7 @@ for applet, key, value in [option for option in [
     ("RoundedCorners@klangman", "border-width", 2),
     # Com os gaps do GMerry a maximizada não encosta nas bordas: mantém cantos e borda.
     ("RoundedCorners@klangman", "disable-maximized", False),
-] if not stock or option[1] in ("overlay-key", "super-num-hotkeys")] + (mint_corners if stock else []):
+] if not stock or option[1] in ("overlay-key", "show-avatar", "show-sidebar", "super-num-hotkeys")] + (mint_corners if stock else []):
     for path in glob.glob(f"{spices}/{applet}/*.json"):
         with open(path) as f:
             conf = json.load(f)
@@ -225,6 +237,15 @@ if [[ -n $stock ]]; then
     gs org.cinnamon desktop-effects-map traditional
     gs org.cinnamon desktop-effects-close traditional
     gs org.cinnamon window-effect-speed 0 # 0 é a mais lenta
+    # Barra e menus no tema do Cinnamon; aplicativos e pastas no azul do Mint. O GMerry e a
+    # extensão destaque@kode-d-xeno tiram a cor daqui.
+    gs org.cinnamon.theme name cinnamon
+    gs "$iface" gtk-theme Mint-Y-Dark-Blue
+    gs "$iface" icon-theme Mint-Y-Blue
+    # Símbolo nas pastas de código, no estilo de Documentos e Downloads.
+    /usr/bin/python3 "$repo/desktop/cinnamon/linuxmint/icones-pasta.py"
+    [[ ! -d $HOME/Projetos ]] || gio set "$HOME/Projetos" metadata::custom-icon-name folder-development
+    gio set "$repo" metadata::custom-icon-name folder-script
     # O tema do Mint arredonda GTK3 e libadwaita de formas diferentes: o CSS deixa as duas
     # retas e o Rounded Corners aplica os 8 px. Vale para programas abertos depois.
     for v in 3 4; do
@@ -273,14 +294,12 @@ if [[ -z $stock && -f $tema/gtk-3.0/gtk.css ]]; then
     [[ -d $tema/metacity-1 ]] && gs org.cinnamon.desktop.wm.preferences theme Colloid-Dark-Catppuccin
 fi
 
-if [[ -z $stock ]]; then
 echo "== Papel de parede (o bloqueio de tela usa o mesmo)"
 wall="$HOME/.local/share/backgrounds/dotfiles.jpg"
 install -Dm644 "$repo/common/wallpaper.jpg" "$wall"
 # O Cinnamon 6.8 migra esta chave para picture-uri-list e a esvazia; é o esperado.
 gs org.cinnamon.desktop.background picture-uri "file://$wall"
 gs org.cinnamon.desktop.background picture-options zoom
-fi
 
 echo "== Terminal"
 if command -v kitty >/dev/null; then
