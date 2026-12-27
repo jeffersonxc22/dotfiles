@@ -10,7 +10,9 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
   20, o efeito de abrir e fechar e os cantos de 8 px iguais em todas as janelas
   (`desktop/cinnamon/linuxmint/` e a extensão Rounded Corners).
 - **Terminal:** Velocitty (sem kitty).
-- **Pastas da home:** em português; o `common/home.sh` não roda. O GMerry fica em `~/Work/gmerry`.
+- **Pastas da home:** em português; o `common/home.sh` não roda. O código fica em
+  `~/Projetos`: o GMerry (clonado pelo instalador), o `harness` e o vault do Hivemind (`~/Projetos/hivemind`),
+  que são privados e você clona à mão.
 - **Navegador padrão**, driver NVIDIA e Claude Code (instalação nativa em `~/.local/bin`).
 
 Claude Desktop, Cursor e Orca são opcionais:

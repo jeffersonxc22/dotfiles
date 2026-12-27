@@ -14,6 +14,7 @@ uv = "latest"
 kubectl = "1.35.11"
 
 [env]
-HIVEMIND_VAULT_PATH = "{{env.HOME}}/Work/IA/hivemind"
+# ~/Projetos no Linux Mint; ~/Work/IA nas outras máquinas.
+HIVEMIND_VAULT_PATH = "{% set mint = env.HOME ~ '/Projetos/hivemind' %}{% if mint is dir %}{{mint}}{% else %}{{env.HOME}}/Work/IA/hivemind{% endif %}"
 # Fora do $HOME: o padrão do Go (~/go) polui a home.
 GOPATH = "{{env.HOME}}/.local/share/go"
