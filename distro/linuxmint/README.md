@@ -5,7 +5,7 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
 
 ## O que fica como o Mint entrega
 
-- **Visual:** painel e ícones do Mint. Dos dotfiles vêm a fonte Ubuntu Sans 12, os
+- **Visual:** painel e ícones do Mint. Dos dotfiles vêm a fonte Inter 11, os
   atalhos, as 10 áreas de trabalho, o GMerry, o foco que segue o mouse, o cursor Future em tamanho
   20, o efeito de abrir e fechar e os cantos de 8 px iguais em todas as janelas
   (`desktop/cinnamon/linuxmint/` e a extensão Rounded Corners).

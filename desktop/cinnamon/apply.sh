@@ -191,7 +191,7 @@ for applet, key, value in [option for option in [
     ("menu@cinnamon.org", "overlay-key", menu_key),
     ("menu@cinnamon.org", "show-avatar", True),       # foto de perfil (~/.face) no topo da barra lateral
     ("menu@cinnamon.org", "show-sidebar", True),
-    ("menu@cinnamon.org", "sidebar-max-width", 280),  # o padrão (180) corta os nomes na fonte 12
+    ("menu@cinnamon.org", "sidebar-max-width", 280),  # o padrão (180) corta os nomes na Inter 11
     ("menu@cinnamon.org", "menu-custom", True),       # só o logo do Cinnamon, sem o texto "Menu"
     ("menu@cinnamon.org", "menu-label", ""),
     # O padrão usa Meta+1…9 para abrir o N-ésimo app da lista de janelas.
@@ -273,16 +273,16 @@ if [[ -z $stock && -n $(fc-list 'Inter' family) ]]; then
     gs org.cinnamon.desktop.wm.preferences titlebar-font 'Inter Bold 11'
     command -v nemo >/dev/null && gs org.nemo.desktop font 'Inter 11'
 fi
-# No Linux Mint, a Ubuntu Sans (pacote fonts-ubuntu, que já vem) no lugar da Ubuntu, em 12 (o Mint usa 10).
-if [[ -n $stock && -n $(fc-list 'Ubuntu Sans' family) ]]; then
+# No Linux Mint, a Inter também nas chaves do GNOME, no título em peso médio e no bloqueio.
+if [[ -n $stock && -n $(fc-list 'Inter' family) ]]; then
     for s in org.cinnamon.desktop org.gnome.desktop; do
-        gs "$s.interface" font-name 'Ubuntu Sans 12'
-        gs "$s.wm.preferences" titlebar-font 'Ubuntu Sans Medium 12'
+        gs "$s.interface" font-name 'Inter 11'
+        gs "$s.wm.preferences" titlebar-font 'Inter Medium 11'
     done
-    gs org.gnome.desktop.interface document-font-name 'Ubuntu Sans 12'
-    command -v nemo >/dev/null && gs org.nemo.desktop font 'Ubuntu Sans 12'
+    gs org.gnome.desktop.interface document-font-name 'Inter 11'
+    command -v nemo >/dev/null && gs org.nemo.desktop font 'Inter 11'
     for f in 'time 64' 'date 24' 'message 14'; do
-        gs org.cinnamon.desktop.screensaver "font-${f% *}" "Ubuntu Sans ${f#* }"
+        gs org.cinnamon.desktop.screensaver "font-${f% *}" "Inter ${f#* }"
     done
 fi
 # O Cinnamon lê a fonte monoespaçada do schema do GNOME.
