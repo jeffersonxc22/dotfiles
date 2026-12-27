@@ -10,9 +10,11 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
   20, o efeito de abrir e fechar e os cantos de 8 px iguais em todas as janelas
   (`desktop/cinnamon/linuxmint/` e a extensão Rounded Corners).
 - **Tema e cor:** Catppuccin Mocha com destaque Sapphire, por `desktop/cinnamon/linuxmint/catppuccin.sh`,
-  sem instalar programa. `aplicar` gera os temas Mint-Y-Dark-Mocha e Mint-Y-Mocha a partir dos
-  instalados (rode de novo quando o Mint atualizar o Mint-Y), o papel de parede e a paleta do
-  terminal. Só a cor muda. `voltar` devolve o visual de antes, com a barra única.
+  sem instalar programa. `aplicar` monta o tema Mint-Y-Dark-Mocha: GTK 3 e 4 do tema oficial do
+  Catppuccin (botões da janela em bolinhas, à esquerda); menus, libadwaita e pastas a partir dos
+  instalados, só com outras cores (rode de novo quando o Mint os atualizar). Gera também o papel
+  de parede e a paleta do terminal. `voltar` devolve o visual de antes, com a barra única.
+- **Terminal:** `~/.local/bin/velocitty` abre o Velocitty do Mint com o botão de nova aba à direita.
 - **Barras:** em cima, uma fina com menu, relógio e bandeja; embaixo, só os aplicativos. Os outros
   monitores ganham a de cima com o relógio (`barras.py`, chamado pelo `catppuccin.sh`).
 - **Tela de login:** `desktop/cinnamon/linuxmint/login.sh` copia o papel de parede, a cor, a fonte, o cursor e a foto

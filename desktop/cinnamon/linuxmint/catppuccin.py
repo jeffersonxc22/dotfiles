@@ -1,9 +1,13 @@
 #!/usr/bin/python3
-"""Gera o tema Mint-Y-Dark-Mocha: o Mint-Y-Dark-Blue (aplicativos) e o tema "cinnamon" (barra e
-menus) instalados, com as cores do Catppuccin Mocha. Só troca cor: forma, espaço e canto ficam.
-Gera também o papel de parede. Usa o Python do sistema (cairo e PIL). Quem aplica é o catppuccin.sh.
+"""Gera o tema Mint-Y-Dark-Mocha nas cores do Catppuccin Mocha com destaque Sapphire:
+- GTK 3 e 4: o tema GTK oficial do Catppuccin (catppuccin/gtk), sem mudança;
+- barra e menus: o tema "cinnamon" instalado, só com outras cores (o oficial, de 2024, não conhece o
+  menu do Cinnamon 6.8);
+- libadwaita e GTK 2: o Mint-Y-Dark-Blue instalado, com outras cores e a barra de janela do oficial.
+Gera também as pastas e o papel de parede. Usa o Python do sistema (cairo e PIL). Quem baixa o
+oficial e aplica é o catppuccin.sh.
 
-Uso: catppuccin.py <pasta do tema> <arquivo do papel de parede> <pasta dos ícones>"""
+Uso: catppuccin.py <pasta do tema> <arquivo do papel de parede> <pasta dos ícones> <tema oficial>"""
 import colorsys, math, re, shutil, sys
 from pathlib import Path
 
@@ -147,11 +151,27 @@ ADWAITA = {
     "accent": ACCENT, "accent-bg": ACCENT, "accent-fg": CRUST, "destructive": "f38ba8", "destructive-bg": "f38ba8", "destructive-fg": CRUST,
     "success": "a6e3a1", "success-bg": "a6e3a1", "success-fg": CRUST, "warning": "f9e2af", "warning-bg": "f9e2af", "warning-fg": CRUST,
     "error": "f38ba8", "error-bg": "f38ba8", "error-fg": CRUST, "window-bg": BASE, "window-fg": TEXT, "view-bg": BASE, "view-fg": TEXT,
-    "headerbar-bg": MANTLE, "headerbar-fg": TEXT, "headerbar-backdrop": MANTLE, "sidebar-bg": MANTLE, "sidebar-fg": TEXT, "sidebar-backdrop": MANTLE,
+    "headerbar-bg": MANTLE, "headerbar-fg": TEXT, "headerbar-backdrop": BASE, "sidebar-bg": MANTLE, "sidebar-fg": TEXT, "sidebar-backdrop": MANTLE,
     "secondary-sidebar-bg": MANTLE, "secondary-sidebar-fg": TEXT, "secondary-sidebar-backdrop": MANTLE, "card-bg": "313244", "card-fg": TEXT,
     "dialog-bg": BASE, "dialog-fg": TEXT, "popover-bg": "313244", "popover-fg": TEXT, "overview-bg": CRUST, "overview-fg": TEXT,
     "thumbnail-bg": "313244", "thumbnail-fg": TEXT,
 }
+
+
+# Barra da janela nos programas libadwaita, que o tema oficial não alcança: as medidas e as cores dele.
+DOTS = {"close": "f38ba8", "minimize": "f9e2af", "maximize": "a6e3a1"}
+
+
+def titlebar():
+    out = ["\n/* Barra da janela como no tema GTK do Catppuccin */\nheaderbar { min-height: 48px; }\nwindowcontrols, windowcontrols.start, windowcontrols.end { border-spacing: 6px; }\n"]
+    shape = "background-image: none; box-shadow: none; filter: none; border-radius: 100%; padding: 0; min-width: 16px; min-height: 16px; -gtk-icon-size: 16px; color: transparent;"
+    for name, color in DOTS.items():
+        dot = f"windowcontrols > button.{name}"
+        out.append(f"windowcontrols > button.image-button.{name}:not(.raised) {{ min-width: 16px; min-height: 16px; padding: 0; margin: 0 4px; background: none; box-shadow: none; }}\n")
+        out.append(f"{dot} > image, {dot}:active > image {{ background-color: #{color}; {shape} }}\n")
+        out.append(f"{dot}:backdrop > image {{ background-color: rgba(239, 241, 245, 0.3); {shape} }}\n")
+        out.append(f"{dot}:hover > image, {dot}:hover:backdrop > image {{ background-color: color-mix(in srgb, #{color} 60%, #{CRUST}); {shape} }}\n")
+    return "".join(out)
 
 
 def adwaita(text):
@@ -174,7 +194,7 @@ PANELS = f"""
 """
 
 
-def build(dest):
+def build(dest, official):
     shutil.rmtree(dest, ignore_errors=True)
     for part in sorted(p for p in APPS.iterdir() if p.is_dir() and re.match(r"gtk-|libada|libadwaita", p.name)):
         for src in part.rglob("*"):
@@ -183,7 +203,7 @@ def build(dest):
             dst = dest / src.relative_to(APPS)
             dst.parent.mkdir(parents=True, exist_ok=True)
             if part.name.startswith("lib") and src.suffix == ".css":
-                dst.write_text(adwaita(src.read_text()))
+                dst.write_text(adwaita(src.read_text()) + titlebar())
             elif src.suffix == ".css":
                 dst.write_text(css(src.read_text(), "apps"))
             elif src.suffix == ".png" and src.parent.name == "assets":
@@ -192,6 +212,10 @@ def build(dest):
                 dst.write_text(recolor(src.read_text(), "apps"))
             else:
                 shutil.copy(src, dst)
+    # GTK 3 e 4: o tema oficial, com as medidas e os botões dele.
+    for part in ("gtk-3.0", "gtk-4.0"):
+        shutil.rmtree(dest / part)
+        shutil.copytree(official / part, dest / part)
     shell = dest / "cinnamon"
     shell.mkdir()
     for src in SHELL.iterdir():
@@ -267,8 +291,8 @@ def wallpaper(path, w=3840, h=2160):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 5:
         sys.exit(__doc__)
-    build(Path(sys.argv[1]))
+    build(Path(sys.argv[1]), Path(sys.argv[4]))
     wallpaper(Path(sys.argv[2]))
     icons(Path(sys.argv[3]))

@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+"""Velocitty com o botão de nova aba à direita, junto do menu. O programa não tem opção para isso;
+aqui ele roda igual, e só o botão troca de lado depois que a janela é montada. Se uma versão nova
+mudar por dentro, a janela abre como a original. Instalado em ~/.local/bin pelo catppuccin.sh."""
+import sys
+
+from velocitty import application, window
+
+
+def find(widget, action):
+    child = widget.get_first_child()
+    while child:
+        if getattr(child, "get_action_name", lambda: None)() == action:
+            return child
+        found = find(child, action)
+        if found:
+            return found
+        child = child.get_next_sibling()
+    return None
+
+
+def move(cls):
+    original = cls.__init__
+
+    def init(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        try:
+            button = find(self.header, "win.new-tab")
+            self.header.remove(button)
+            self.header.pack_end(button)
+        except (AttributeError, TypeError) as error:
+            print(f"velocitty: botão de nova aba não mudou de lado: {error}", file=sys.stderr)
+
+    cls.__init__ = init
+
+
+if hasattr(window, "TermWindow"):
+    move(window.TermWindow)
+sys.exit(application.main(sys.argv))
