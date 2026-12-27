@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tela de login do Linux Mint (slick-greeter) com a cara da sessão: o papel de parede e a cor
-# de destaque de agora, a foto de perfil (~/.face) e a escala normal. Rode de novo depois de
-# trocar o papel de parede ou a cor: o login não lê nada da home.
+# de destaque de agora, a fonte, o cursor, a foto de perfil (~/.face) e a escala normal. Rode de novo depois
+# de trocar o papel de parede, a cor ou o cursor: o login não lê nada da home.
 #
 # Uso: ./desktop/cinnamon/linuxmint/login.sh   (dentro da sessão Cinnamon; pede sudo)
 set -euo pipefail
@@ -21,6 +21,8 @@ PY
 theme="$(gsettings get $iface gtk-theme | tr -d "'")"
 icons="$(gsettings get $iface icon-theme | tr -d "'")"
 cursor="$(gsettings get $iface cursor-theme | tr -d "'")"
+size="$(gsettings get $iface cursor-size)"
+font="$(gsettings get $iface font-name | tr -d "'")"
 
 # Copia a foto para onde o login consegue ler.
 if [[ -r $HOME/.face ]]; then
@@ -28,10 +30,21 @@ if [[ -r $HOME/.face ]]; then
         org.freedesktop.Accounts.User SetIconFile s "$HOME/.face"
 fi
 
+# Cursor Future para o sistema inteiro: login, root e o padrão do X (alternativa x-cursor-theme;
+# 120 passa a do Mint, 110, sem sair do modo automático). Os temas do Mint já estão em /usr/share.
+src="$HOME/.local/share/icons/Future-cursors" dest=/usr/share/icons/Future-cursors
+if [[ $cursor == Future-cursors && -d $src/cursors ]]; then
+    sudo install -d -m 755 "$dest"
+    sudo cp -a --no-preserve=ownership "$src/index.theme" "$src/cursors" "$dest/"
+    printf '[Icon Theme]\nName=Future-cursors\nInherits=Future-cursors\n' | sudo tee "$dest/cursor.theme" >/dev/null
+    sudo chmod -R a+rX,go-w "$dest"
+    sudo update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme "$dest/cursor.theme" 120
+fi
+
 sudo install -Dm644 "$wall" /usr/share/backgrounds/dotfiles-login
 # enable-hidpi=off: o automático olha só a tela do notebook (densa) e dobra a escala de todos os
 # monitores. Mantém as outras chaves do arquivo, que é o mesmo do programa "Janela de login".
-sudo python3 - "$theme" "$icons" "$cursor" <<'PY'
+sudo python3 - "$theme" "$icons" "$cursor" "$size" "$font" <<'PY'
 import configparser, sys
 path = "/etc/lightdm/slick-greeter.conf"
 conf = configparser.ConfigParser(interpolation=None)
@@ -39,7 +52,7 @@ conf.optionxform = str
 conf.read(path)
 if "Greeter" not in conf:
     conf["Greeter"] = {}
-theme, icons, cursor = sys.argv[1:]
+theme, icons, cursor, size, font = sys.argv[1:]
 conf["Greeter"].update({
     "background": "/usr/share/backgrounds/dotfiles-login",
     "draw-user-backgrounds": "false",
@@ -47,6 +60,8 @@ conf["Greeter"].update({
     "theme-name": theme,
     "icon-theme-name": icons,
     "cursor-theme-name": cursor,
+    "cursor-theme-size": size,
+    "font-name": font,
 })
 with open(path, "w") as f:
     conf.write(f, space_around_delimiters=False)

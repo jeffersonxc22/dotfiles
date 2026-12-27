@@ -13,9 +13,9 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../../common/env.sh
 source "$repo/common/env.sh"
-# No Linux Mint o painel, as fontes e os ícones são os da distro; daqui vêm os atalhos, as
+# No Linux Mint o painel e os ícones são os da distro; daqui vêm os atalhos, as
 # áreas de trabalho, o tema "cinnamon" (menu solto da barra), a cor de destaque azul, o papel
-# de parede, os cantos de 8 px iguais em todas as janelas, o cursor e o efeito de abrir e fechar.
+# de parede, os cantos de 8 px iguais em todas as janelas, o cursor Future e o efeito de abrir e fechar.
 if [[ $ID == linuxmint ]]; then stock=1; else stock=; fi
 if [[ ${1:-} != --apply || $# != 1 ]]; then
     echo 'Uso: ./desktop/cinnamon/apply.sh --apply (sessão Cinnamon ativa; altera atalhos, áreas de trabalho e aparência)'
@@ -191,6 +191,7 @@ for applet, key, value in [option for option in [
     ("menu@cinnamon.org", "overlay-key", menu_key),
     ("menu@cinnamon.org", "show-avatar", True),       # foto de perfil (~/.face) no topo da barra lateral
     ("menu@cinnamon.org", "show-sidebar", True),
+    ("menu@cinnamon.org", "sidebar-max-width", 280),  # o padrão (180) corta os nomes na fonte 12
     ("menu@cinnamon.org", "menu-custom", True),       # só o logo do Cinnamon, sem o texto "Menu"
     ("menu@cinnamon.org", "menu-label", ""),
     # O padrão usa Meta+1…9 para abrir o N-ésimo app da lista de janelas.
@@ -205,7 +206,7 @@ for applet, key, value in [option for option in [
     ("RoundedCorners@klangman", "border-width", 2),
     # Com os gaps do GMerry a maximizada não encosta nas bordas: mantém cantos e borda.
     ("RoundedCorners@klangman", "disable-maximized", False),
-] if not stock or option[1] in ("overlay-key", "show-avatar", "show-sidebar", "super-num-hotkeys")] + (mint_corners if stock else []):
+] if not stock or option[1] in ("overlay-key", "show-avatar", "show-sidebar", "sidebar-max-width", "super-num-hotkeys")] + (mint_corners if stock else []):
     for path in glob.glob(f"{spices}/{applet}/*.json"):
         with open(path) as f:
             conf = json.load(f)
@@ -231,7 +232,8 @@ fi
 # O foco segue o mouse; a janela só sobe ao clicar.
 gs org.cinnamon.desktop.wm.preferences focus-mode sloppy
 if [[ -n $stock ]]; then
-    # Cursor um pouco menor que o padrão (24) e efeito de abrir e fechar no lugar do "voar".
+    # Cursor Future, um pouco menor que o padrão (24), e efeito de abrir e fechar no lugar do "voar".
+    "$repo/desktop/cinnamon/linuxmint/cursor.sh"
     gs "$iface" cursor-size 20
     gs org.gnome.desktop.interface cursor-size 20
     gs org.cinnamon desktop-effects-map traditional
@@ -270,6 +272,18 @@ if [[ -z $stock && -n $(fc-list 'Inter' family) ]]; then
     # Barra de título e ícones da área de trabalho têm chave própria; sem isso ficam em Adwaita Sans.
     gs org.cinnamon.desktop.wm.preferences titlebar-font 'Inter Bold 11'
     command -v nemo >/dev/null && gs org.nemo.desktop font 'Inter 11'
+fi
+# No Linux Mint, a Ubuntu Sans (pacote fonts-ubuntu, que já vem) no lugar da Ubuntu, em 12 (o Mint usa 10).
+if [[ -n $stock && -n $(fc-list 'Ubuntu Sans' family) ]]; then
+    for s in org.cinnamon.desktop org.gnome.desktop; do
+        gs "$s.interface" font-name 'Ubuntu Sans 12'
+        gs "$s.wm.preferences" titlebar-font 'Ubuntu Sans Medium 12'
+    done
+    gs org.gnome.desktop.interface document-font-name 'Ubuntu Sans 12'
+    command -v nemo >/dev/null && gs org.nemo.desktop font 'Ubuntu Sans 12'
+    for f in 'time 64' 'date 24' 'message 14'; do
+        gs org.cinnamon.desktop.screensaver "font-${f% *}" "Ubuntu Sans ${f#* }"
+    done
 fi
 # O Cinnamon lê a fonte monoespaçada do schema do GNOME.
 [[ -z $stock && -n $(fc-list 'JetBrainsMono Nerd Font' family) ]] \

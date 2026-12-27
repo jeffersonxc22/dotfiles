@@ -26,7 +26,7 @@ pkg_install "${packages[@]}"
 [[ $ID != cachyos ]] || paru -S --needed --noconfirm vicinae-bin
 
 step 2 "Ícones, cursor e tema (scripts de desktop/gnome), extensões Rounded Corners e GMerry"
-if [[ $ID != linuxmint ]]; then # no Linux Mint, tema, ícones e cursor são os da distro
+if [[ $ID != linuxmint ]]; then # no Linux Mint, tema e ícones são os da distro; o cursor vem no apply.sh
     "$repo/common/theme-assets.sh"
     "$repo/desktop/gnome/icons.sh"
     "$repo/common/cursor.sh"
@@ -37,7 +37,7 @@ fi
 
 step 3 "Cinnamon: áreas de trabalho, atalhos, fontes, papel de parede e terminal padrão"
 "$repo/desktop/cinnamon/apply.sh" --apply
-# Tela de login com o mesmo papel de parede e cor, na escala normal.
+# Tela de login com o mesmo papel de parede, cor e cursor, na escala normal.
 [[ $ID != linuxmint ]] || "$repo/desktop/cinnamon/linuxmint/login.sh"
 
 ui_done "Atalhos aplicados; veja as diferenças em desktop/cinnamon/README.md."
