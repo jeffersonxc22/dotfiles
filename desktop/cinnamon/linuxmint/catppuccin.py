@@ -160,16 +160,17 @@ def adwaita(text):
     return f"{text}\n\n/* Catppuccin Mocha */\n{names}:root {{\n{roles}}}\n"
 
 
-# As barras no tom mais escuro parecem pretas: fundo surface0, com relógio e ícones no destaque.
+# Barras no fundo do Mocha (base), o mesmo das janelas, com relógio e ícones no destaque: no tom mais
+# escuro da paleta parecem pretas.
 PANELS = f"""
 .panel-top, .panel-bottom, .panel-left, .panel-right {{
-  background-color: #313244;
-  border-color: #45475a;
+  background-color: #{BASE};
+  border-color: #313244;
   color: #{ACCENT}; }}
 .panel-top .applet-box, .panel-bottom .applet-box, .panel-left .applet-box, .panel-right .applet-box {{
   color: #{ACCENT}; }}
   .panel-top .applet-box:hover, .panel-bottom .applet-box:hover, .panel-left .applet-box:hover, .panel-right .applet-box:hover {{
-    background-color: #45475a; }}
+    background-color: #313244; }}
 """
 
 

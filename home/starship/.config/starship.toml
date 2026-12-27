@@ -1,19 +1,19 @@
-# Formato do preset gruvbox-rainbow com a paleta Catppuccin Mocha (`starship preset catppuccin-powerline`)
-# e o Sapphire à frente + logo do CachyOS e cmd_duration.
+# Formato do preset `starship preset catppuccin-powerline`, com outras cores do Mocha: logo e final em
+# bloco escuro com Sapphire, usuário em lilás fechado, pasta em lilás e Git em Sapphire.
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[](sapphire)\
+[](surface0)\
 $os\
+[](fg:surface0 bg:usuario)\
 $username\
-[](bg:blue fg:sapphire)\
+[](bg:mauve fg:usuario)\
 $directory\
-[](fg:blue bg:lavender)\
+[](bg:sapphire fg:mauve)\
 $git_branch\
 $git_status\
-[](fg:lavender bg:surface2)\
+[](fg:sapphire bg:surface2)\
 $c\
-$cpp\
 $rust\
 $golang\
 $nodejs\
@@ -24,18 +24,171 @@ $kotlin\
 $haskell\
 $python\
 [](fg:surface2 bg:surface1)\
-$docker_context\
 $conda\
-$pixi\
 [](fg:surface1 bg:surface0)\
 $time\
 [ ](fg:surface0)\
 $cmd_duration\
-$line_break$character"""
+$line_break\
+$character"""
 
 palette = 'catppuccin_mocha'
 
+[os]
+disabled = false
+style = "bg:surface0 fg:sapphire" # mesmo bloco escuro da hora
+
+[os.symbols]
+Windows = " "
+Ubuntu = "󰕈 "
+SUSE = " "
+Raspbian = "󰐿 "
+Mint = "󰣭 "
+Macos = "󰀵 "
+Manjaro = " "
+Linux = "󰌽 "
+Gentoo = "󰣨 "
+Fedora = "󰣛 "
+Alpine = " "
+Amazon = " "
+Android = " "
+AOSC = " "
+Arch = "󰣇 "
+Artix = "󰣇 "
+CachyOS = " "
+CentOS = " "
+Debian = "󰣚 "
+Redhat = "󱄛 "
+RedHatEnterprise = "󱄛 "
+Void = " "
+
+[username]
+show_always = true
+style_user = "bg:usuario fg:letra"
+style_root = "bg:usuario fg:letra"
+format = '[ $user ]($style)'
+
+[directory]
+style = "bg:mauve fg:crust"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Developer" = "󰲋 "
+
+[git_branch]
+symbol = ""
+style = "bg:sapphire"
+format = '[[ $symbol $branch ](fg:crust bg:sapphire)]($style)'
+
+[git_status]
+style = "bg:sapphire"
+format = '[[($all_status$ahead_behind )](fg:crust bg:sapphire)]($style)'
+
+[nodejs]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[bun]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[c]
+symbol = " "
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[rust]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[golang]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[php]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[java]
+symbol = " "
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[jj_bookmark]
+symbol = ""
+style = "bg:sapphire"
+format = '[[ $symbol $bookmark(@$remote)$diverged( \\(+$overflow_count others\\)) ](fg:crust bg:sapphire)]($style)'
+
+[jj_status]
+style = "bg:sapphire"
+format = '[[($all )](fg:crust bg:sapphire)]($style)'
+
+[kotlin]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[haskell]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version) ](fg:sapphire bg:surface2)]($style)'
+
+[python]
+symbol = ""
+style = "bg:surface2"
+format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:sapphire bg:surface2)]($style)'
+
+[docker_context]
+symbol = ""
+style = "bg:surface1"
+format = '[[ $symbol( $context) ](fg:sapphire bg:surface1)]($style)'
+
+[conda]
+symbol = "  "
+style = "fg:sapphire bg:surface1"
+format = '[$symbol$environment ]($style)'
+ignore_base = false
+
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:surface0"
+format = '[[  $time ](fg:sapphire bg:surface0)]($style)'
+
+[line_break]
+disabled = true
+
+[character]
+disabled = false
+success_symbol = '[❯](bold fg:sapphire)'
+error_symbol = '[❯](bold fg:red)'
+vimcmd_symbol = '[❮](bold fg:green)'
+vimcmd_replace_one_symbol = '[❮](bold fg:lavender)'
+vimcmd_replace_symbol = '[❮](bold fg:lavender)'
+vimcmd_visual_symbol = '[❮](bold fg:yellow)'
+
+[cmd_duration]
+show_milliseconds = true
+format = " in $duration "
+style = "fg:sapphire"
+disabled = false
+show_notifications = true
+min_time_to_notify = 45000
+
 [palettes.catppuccin_mocha]
+usuario = "#7f69b0" # mauve mais fechado; não é cor oficial
+letra = "#eff1f5" # base do Latte
 rosewater = "#f5e0dc"
 flamingo = "#f2cdcd"
 pink = "#f5c2e7"
@@ -62,162 +215,3 @@ surface0 = "#313244"
 base = "#1e1e2e"
 mantle = "#181825"
 crust = "#11111b"
-
-[os]
-disabled = false
-style = "bg:sapphire fg:crust"
-
-[os.symbols]
-Windows = "󰍲 "
-Ubuntu = "󰕈 "
-SUSE = " "
-Raspbian = "󰐿 "
-Mint = "󰣭 "
-Macos = "󰀵 "
-Manjaro = " "
-Linux = "󰌽 "
-Gentoo = "󰣨 "
-Fedora = "󰣛 "
-Alpine = " "
-Amazon = " "
-Android = " "
-AOSC = " "
-Arch = "󰣇 "
-Artix = "󰣇 "
-EndeavourOS = " "
-CentOS = " "
-Debian = "󰣚 "
-Redhat = "󱄛 "
-RedHatEnterprise = "󱄛 "
-Pop = " "
-CachyOS = "  "
-
-[username]
-show_always = true
-style_user = "bg:sapphire fg:crust"
-style_root = "bg:sapphire fg:crust"
-format = '[$user ]($style)'
-
-[directory]
-style = "fg:crust bg:blue"
-format = "[ $path ]($style)"
-truncation_length = 3
-truncation_symbol = "…/"
-
-[directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = " "
-"Music" = "󰝚 "
-"Pictures" = " "
-"Developer" = "󰲋 "
-
-[git_branch]
-symbol = ""
-style = "bg:lavender"
-format = '[[ $symbol $branch ](fg:crust bg:lavender)]($style)'
-
-[git_status]
-style = "bg:lavender"
-format = '[[($all_status$ahead_behind )](fg:crust bg:lavender)]($style)'
-
-[nodejs]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[bun]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[c]
-symbol = " "
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[cpp]
-symbol = " "
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[rust]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[golang]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[php]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[java]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[jj_bookmark]
-symbol = ""
-style = "bg:lavender"
-format = '[[ $symbol $bookmark(@$remote)$diverged( \\(+$overflow_count others\\)) ](fg:crust bg:lavender)]($style)'
-
-[jj_status]
-style = "bg:lavender"
-format = '[[($all )](fg:crust bg:lavender)]($style)'
-
-[kotlin]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[haskell]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[python]
-symbol = ""
-style = "bg:surface2"
-format = '[[ $symbol( $version) ](fg:text bg:surface2)]($style)'
-
-[docker_context]
-symbol = ""
-style = "bg:surface1"
-format = '[[ $symbol( $context) ](fg:sapphire bg:surface1)]($style)'
-
-[conda]
-style = "bg:surface1"
-format = '[[ $symbol( $environment) ](fg:sapphire bg:surface1)]($style)'
-
-[pixi]
-style = "bg:surface1"
-format = '[[ $symbol( $version)( $environment) ](fg:text bg:surface1)]($style)'
-
-[time]
-disabled = false
-time_format = "%R"
-style = "bg:surface0"
-format = '[[  $time ](fg:text bg:surface0)]($style)'
-
-[cmd_duration]
-show_milliseconds = true
-format = " in $duration "
-disabled = false
-show_notifications = true
-min_time_to_notify = 45000
-
-[line_break]
-disabled = false
-
-[character]
-disabled = false
-success_symbol = '[](bold fg:green)'
-error_symbol = '[](bold fg:red)'
-vimcmd_symbol = '[](bold fg:green)'
-vimcmd_replace_one_symbol = '[](bold fg:mauve)'
-vimcmd_replace_symbol = '[](bold fg:mauve)'
-vimcmd_visual_symbol = '[](bold fg:yellow)'
