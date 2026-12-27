@@ -1,6 +1,7 @@
 # Conferências do Linux Mint (sourced por common/verify.sh; usa check).
 echo "## Linux Mint"
 check "JoPDF leitor de PDF padrão" bash -c 'dpkg -s jopdf >/dev/null && [[ $(xdg-mime query default application/pdf) == jopdf.desktop ]]'
+check "Antigravity App" command -v antigravity-app
 check "terminal do Mint (velocitty)" command -v velocitty
 check "tailscaled ativo" systemctl is-active tailscaled
 check "Tailscale com login (sudo tailscale up)" tailscale status

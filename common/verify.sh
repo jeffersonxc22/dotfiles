@@ -70,11 +70,14 @@ check "cmd claude" command -v claude
 # No CachyOS o único navegador é o Firefox.
 [[ $ID == cachyos ]] || check "cmd google-chrome" bash -c 'command -v google-chrome || command -v google-chrome-stable'
 check "Slack" bash -c 'command -v slack || flatpak info com.slack.Slack'
-for c in antigravity-ide agy; do check "cmd $c" command -v "$c"; done
+# O Linux Mint usa o Antigravity App e o Zed no lugar da Antigravity IDE.
+if [[ $ID == linuxmint ]]; then editor=zed; editor_desktop=dev.zed.Zed.desktop
+else editor=antigravity-ide; editor_desktop=antigravity-ide.desktop; fi
+for c in "$editor" agy; do check "cmd $c" command -v "$c"; done
 # No Linux Mint o Cursor e o Orca são opcionais (EXTRAS em distro/linuxmint/install.sh).
 [[ $ID == linuxmint ]] || for c in cursor cursor-agent; do check "cmd $c" command -v "$c"; done
 for t in text/plain text/markdown application/json application/x-shellscript; do
-    check "Antigravity IDE padrão para $t" bash -c '[[ $(xdg-mime query default "$1") == antigravity-ide.desktop ]]' _ "$t"
+    check "$editor padrão para $t" bash -c '[[ $(xdg-mime query default "$1") == "$2" ]]' _ "$t" "$editor_desktop"
 done
 [[ $ID == cachyos || $ID == omarchy || $ID == linuxmint ]] || check "Orca (pacote orca-ide)" bash -c 'rpm -q orca-ide 2>/dev/null || dpkg -s orca-ide 2>/dev/null'
 # No Omarchy o Obsidian é o pacote da distro e o navegador padrão é o Chrome.

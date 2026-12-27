@@ -97,7 +97,7 @@ systemctl --user daemon-reload
 step 8 "Ferramentas do mise (home/mise/.config/mise/config.toml)"
 mise install
 
-step 9 "Programas: Slack, JoPDF (PDF padrão), Antigravity e Obsidian"
+step 9 "Programas: Slack, JoPDF (PDF padrão), Antigravity App e CLI, Zed (editor padrão) e Obsidian"
 if ! have_pkg slack-desktop; then
     # shortcut: a Slack não publica URL "latest" nem repositório; o link vem do HTML da página de download. Atualize rodando de novo.
     slack_deb="$(curl -fsSL 'https://slack.com/downloads/instructions/linux?ddl=1&build=deb' \
@@ -108,8 +108,17 @@ fi
 # shortcut: o JoPDF só publica um .deb "latest", sem repositório apt nem checksum; para atualizar, remova o pacote e rode de novo.
 have_pkg jopdf || deb_from https://cdn.jopdf.com/download/jopdf/jopdf-linux-amd64_setup.deb
 [[ $(xdg-mime query default application/pdf) == jopdf.desktop ]] || xdg-mime default jopdf.desktop application/pdf
+if ! have_pkg antigravity-app; then
+    # O pacote cadastra o repositório apt do Google; daí em diante atualiza com o sistema.
+    ag_repo=https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev
+    ag_deb="$(curl -fsSL "$ag_repo/dists/antigravity-app-debian/main/binary-amd64/Packages" \
+        | sed -n 's/^Filename: \(.*\/antigravity-app_.*\.deb\)$/\1/p' | sort -V | tail -1 || true)"
+    if [[ -n $ag_deb ]]; then deb_from "$ag_repo/$ag_deb"
+    else ui_warn "pacote do Antigravity App não encontrado; baixe em https://antigravity.google/download"; fi
+fi
+install_zed
 # O Cursor CLI só entra com o Cursor.
-if extra cursor; then install_editors; else SKIP_CURSOR_CLI=1 install_editors; fi
+if extra cursor; then SKIP_ANTIGRAVITY_IDE=1 install_editors; else SKIP_ANTIGRAVITY_IDE=1 SKIP_CURSOR_CLI=1 install_editors; fi
 install_obsidian
 if extra claude-desktop; then
     apt_repo claude-desktop https://downloads.claude.ai/keys/claude-code.asc "https://downloads.claude.ai/claude-desktop/apt/stable stable main"

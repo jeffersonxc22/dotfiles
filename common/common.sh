@@ -42,7 +42,7 @@ install_mono_font() { # JetBrainsMono Nerd Font: release oficial das Nerd Fonts 
     fc-cache -f
 }
 
-install_editors() { # Antigravity IDE e CLI + Cursor CLI: iguais em qualquer distro (o pacote do Cursor é por distro)
+install_antigravity_ide() { # Antigravity IDE, padrão para texto (menos no Linux Mint, que usa o Zed)
     local ide_ver ide tmp
     # Antigravity IDE 2.x: no Linux o Google só publica o .tar.gz (o repositório apt parou na 1.x).
     # shortcut: a URL é versionada e não existe "latest"; para atualizar, troque ide_ver e o sha256 (antigravity.google/download).
@@ -75,6 +75,16 @@ DESKTOP
     fi
     # Texto puro, Markdown, JSON e scripts de shell abrem no Antigravity.
     xdg-mime default antigravity-ide.desktop text/plain text/markdown application/json application/x-shellscript
+}
+
+install_zed() { # Zed pelo instalador oficial (~/.local/zed.app; atualiza sozinho), padrão para texto
+    [[ -x $HOME/.local/bin/zed ]] || curl -fsSL https://zed.dev/install.sh | sh
+    xdg-mime default dev.zed.Zed.desktop text/plain text/markdown application/json application/x-shellscript
+}
+
+install_editors() { # Antigravity IDE e CLI + Cursor CLI: iguais em qualquer distro (o pacote do Cursor é por distro)
+    # SKIP_ANTIGRAVITY_IDE=1: sem a IDE (Linux Mint, que usa o Antigravity App e o Zed).
+    if [[ -z ${SKIP_ANTIGRAVITY_IDE:-} ]]; then install_antigravity_ide; fi
     # CLIs pelos instaladores oficiais (conferem checksum e instalam em ~/.local/bin).
     command -v agy >/dev/null || curl -fsSL https://antigravity.google/cli/install.sh | bash
     # SKIP_CURSOR_CLI=1: sem o Cursor (Linux Mint, onde ele é opcional).

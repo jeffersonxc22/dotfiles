@@ -15,6 +15,8 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
   que são privados e você clona à mão.
 - **Harness no Claude Code:** depois de clonar, rode `./common/harness.sh` (regras, skills,
   status line, settings e mods; pode repetir). O RTK é à parte: ver o `INSTALL.md` do harness.
+- **Editor:** Zed (instalador oficial, em `~/.local`), padrão para texto, Markdown, JSON e
+  scripts. O Antigravity entra como App (`.deb` oficial, atualiza pelo apt) e CLI (`agy`), sem a IDE.
 - **Navegador padrão**, driver NVIDIA e Claude Code (instalação nativa em `~/.local/bin`).
 
 Claude Desktop, Cursor e Orca são opcionais:
