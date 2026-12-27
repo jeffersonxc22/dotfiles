@@ -5,13 +5,16 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
 
 ## O que fica como o Mint entrega
 
-- **Visual:** painel e ícones do Mint. Dos dotfiles vêm a fonte Inter 11, os
+- **Visual:** formas e ícones do Mint, com outras cores (item seguinte). Dos dotfiles vêm a fonte Inter 11, os
   atalhos, as 10 áreas de trabalho, o GMerry, o foco que segue o mouse, o cursor Future em tamanho
   20, o efeito de abrir e fechar e os cantos de 8 px iguais em todas as janelas
   (`desktop/cinnamon/linuxmint/` e a extensão Rounded Corners).
-- **Tema e cor:** barra e menus no tema `cinnamon`, aplicativos e pastas no azul do Mint-Y, papel
-  de parede `common/wallpaper.jpg`. Para outra cor, troque só o tema dos aplicativos e os ícones: escolher
-  a cor em Configurações → Temas devolve a barra ao Mint-Y.
+- **Tema e cor:** Catppuccin Mocha com destaque Sapphire, por `desktop/cinnamon/linuxmint/catppuccin.sh`,
+  sem instalar programa. `aplicar` gera os temas Mint-Y-Dark-Mocha e Mint-Y-Mocha a partir dos
+  instalados (rode de novo quando o Mint atualizar o Mint-Y), o papel de parede e a paleta do
+  terminal. Só a cor muda. `voltar` devolve o visual de antes, com a barra única.
+- **Barras:** em cima, uma fina com menu, relógio e bandeja; embaixo, só os aplicativos. Os outros
+  monitores ganham a de cima com o relógio (`barras.py`, chamado pelo `catppuccin.sh`).
 - **Tela de login:** `desktop/cinnamon/linuxmint/login.sh` copia o papel de parede, a cor, a fonte, o cursor e a foto
   (`~/.face`) e fixa a escala normal. Rode de novo depois de trocar um deles.
 - **Cursor:** `desktop/cinnamon/linuxmint/cursor.sh` (chamado pelo `apply.sh`) cuida da sessão, e o

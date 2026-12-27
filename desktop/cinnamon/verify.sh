@@ -16,7 +16,7 @@ check "Meta+L bloqueia (sem o Melange na mesma tecla)" bash -c '[[ $(gsettings g
 [[ $ID == linuxmint ]] || check "ícones Hatter-Tela" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface icon-theme) == *Hatter-Tela* ]]'
 [[ $ID == linuxmint ]] || check "cursor Future" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface cursor-theme) == *Future-cursors* ]]'
 [[ $ID == linuxmint ]] || check "fonte Inter (interface, barra de título e área de trabalho)" bash -c 'for k in "org.cinnamon.desktop.interface font-name" "org.cinnamon.desktop.wm.preferences titlebar-font" "org.nemo.desktop font"; do [[ $(gsettings get $k) == *Inter* ]] || { echo "$k"; exit 1; }; done'
-check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.cinnamon.desktop.background picture-uri; gsettings get org.cinnamon.desktop.background picture-uri-list 2>/dev/null) == *backgrounds/dotfiles.jpg* ]]'
+[[ $ID == linuxmint ]] || check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.cinnamon.desktop.background picture-uri; gsettings get org.cinnamon.desktop.background picture-uri-list 2>/dev/null) == *backgrounds/dotfiles.jpg* ]]'
 [[ $ID == linuxmint ]] || check "tema Colloid-Dark-Catppuccin (GTK, Cinnamon e bordas)" bash -c 'for k in "org.cinnamon.desktop.interface gtk-theme" "org.cinnamon.theme name" "org.cinnamon.desktop.wm.preferences theme"; do [[ $(gsettings get $k) == *Colloid-Dark-Catppuccin* ]] || { echo "$k"; exit 1; }; done'
 check "apps recebem a preferência de tema escuro (portal xapp)" bash -c '[[ $(gsettings get org.x.apps.portal color-scheme) == *prefer-dark* ]]'
 check "cantos arredondados: extensão instalada e habilitada" bash -c '[[ -d $HOME/.local/share/cinnamon/extensions/RoundedCorners@klangman && $(gsettings get org.cinnamon enabled-extensions) == *RoundedCorners@klangman* ]]'
@@ -27,7 +27,14 @@ else
     check "Meta+Espaço abre o menu" bash -c 'f=$(ls "$HOME"/.config/cinnamon/spices/menu@cinnamon.org/*.json | tail -1); python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"overlay-key\"][\"value\"] == \"Super_L::<Super>space\"))" "$f"'
 fi
 if [[ $ID == linuxmint ]]; then
-    check "tema cinnamon com destaque azul do Mint" bash -c '[[ $(gsettings get org.cinnamon.theme name) == *"cinnamon"* && $(gsettings get org.cinnamon.desktop.interface gtk-theme) == *Mint-Y-Dark-Blue* && $(gsettings get org.cinnamon.desktop.interface icon-theme) == *Mint-Y-Blue* ]]'
+    check "Catppuccin Mocha com Sapphire (menus, aplicativos, pastas, terminal e papel de parede)" bash -c '
+        d=$HOME/.local/share
+        [[ -f $d/themes/Mint-Y-Dark-Mocha/cinnamon/cinnamon.css && -f $d/icons/Mint-Y-Mocha/index.theme ]] || exit 1
+        for k in "org.cinnamon.theme name=Mint-Y-Dark-Mocha" "org.cinnamon.desktop.interface gtk-theme=Mint-Y-Dark-Mocha" "org.gnome.desktop.interface gtk-theme=Mint-Y-Dark-Mocha" "org.cinnamon.desktop.interface icon-theme=Mint-Y-Mocha" "org.x.velocitty palette=Catppuccin Mocha"; do
+            [[ $(gsettings get ${k%=*}) == *"${k#*=}"* ]] || { echo "$k"; exit 1; }
+        done
+        [[ $(gsettings get org.cinnamon.desktop.background picture-uri; gsettings get org.cinnamon.desktop.background picture-uri-list) == *catppuccin-ondas.png* ]]'
+    check "barra fina em cima com menu, relógio e bandeja; aplicativos na de baixo" bash -c 'a=$(gsettings get org.cinnamon enabled-applets); [[ $(gsettings get org.cinnamon panels-enabled) == *:top* && $a == *":center:0:grouped-window-list@cinnamon.org:"* && $a == *":center:0:calendar@cinnamon.org:"* ]]'
     check "cor de destaque no bloqueio (extensão destaque@kode-d-xeno)" bash -c '[[ -f $HOME/.local/share/cinnamon/extensions/destaque@kode-d-xeno/extension.js && $(gsettings get org.cinnamon enabled-extensions) == *destaque@kode-d-xeno* ]]'
     check "cursor Future em tamanho 20 (Cinnamon e GNOME), sem nomes faltando" bash -c 'for s in org.cinnamon.desktop.interface org.gnome.desktop.interface; do [[ $(gsettings get $s cursor-theme) == *Future-cursors* && $(gsettings get $s cursor-size) == 20 ]] || { echo "$s"; exit 1; }; done; for n in default pointer text wait progress grab grabbing move ew-resize ns-resize nesw-resize nwse-resize all-resize left_ptr hand2 xterm watch; do [[ -e $HOME/.icons/Future-cursors/cursors/$n ]] || { echo "falta $n"; exit 1; }; done'
     check "fonte Inter (interface, título, área de trabalho e bloqueio)" bash -c 'for k in "org.cinnamon.desktop.interface font-name" "org.gnome.desktop.interface font-name" "org.cinnamon.desktop.wm.preferences titlebar-font" "org.nemo.desktop font" "org.cinnamon.desktop.screensaver font-time"; do [[ $(gsettings get $k) == *Inter* ]] || { echo "$k"; exit 1; }; done'

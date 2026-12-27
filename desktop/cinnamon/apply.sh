@@ -17,6 +17,8 @@ source "$repo/common/env.sh"
 # áreas de trabalho, o tema "cinnamon" (menu solto da barra), a cor de destaque azul, o papel
 # de parede, os cantos de 8 px iguais em todas as janelas, o cursor Future e o efeito de abrir e fechar.
 if [[ $ID == linuxmint ]]; then stock=1; else stock=; fi
+# Catppuccin do Mint já aplicado (linuxmint/catppuccin.sh)?
+mocha=; [[ -z $stock || $(gsettings get org.cinnamon.desktop.interface gtk-theme 2>/dev/null) != *Mint-Y-Dark-Mocha* ]] || mocha=1
 if [[ ${1:-} != --apply || $# != 1 ]]; then
     echo 'Uso: ./desktop/cinnamon/apply.sh --apply (sessão Cinnamon ativa; altera atalhos, áreas de trabalho e aparência)'
     exit 1
@@ -239,11 +241,13 @@ if [[ -n $stock ]]; then
     gs org.cinnamon desktop-effects-map traditional
     gs org.cinnamon desktop-effects-close traditional
     gs org.cinnamon window-effect-speed 0 # 0 é a mais lenta
-    # Barra e menus no tema do Cinnamon; aplicativos e pastas no azul do Mint. O GMerry e a
-    # extensão destaque@kode-d-xeno tiram a cor daqui.
-    gs org.cinnamon.theme name cinnamon
-    gs "$iface" gtk-theme Mint-Y-Dark-Blue
-    gs "$iface" icon-theme Mint-Y-Blue
+    # Visual do Mint, a base para onde o `catppuccin.sh voltar` leva. Com o Catppuccin já aplicado,
+    # fica como está: senão o visual guardado para a volta se perderia.
+    if [[ -z $mocha ]]; then
+        gs org.cinnamon.theme name cinnamon
+        gs "$iface" gtk-theme Mint-Y-Dark-Blue
+        gs "$iface" icon-theme Mint-Y-Blue
+    fi
     # Símbolo nas pastas de código, no estilo de Documentos e Downloads.
     /usr/bin/python3 "$repo/desktop/cinnamon/linuxmint/icones-pasta.py"
     [[ ! -d $HOME/Projetos ]] || gio set "$HOME/Projetos" metadata::custom-icon-name folder-development
@@ -311,9 +315,16 @@ fi
 echo "== Papel de parede (o bloqueio de tela usa o mesmo)"
 wall="$HOME/.local/share/backgrounds/dotfiles.jpg"
 install -Dm644 "$repo/common/wallpaper.jpg" "$wall"
-# O Cinnamon 6.8 migra esta chave para picture-uri-list e a esvazia; é o esperado.
-gs org.cinnamon.desktop.background picture-uri "file://$wall"
-gs org.cinnamon.desktop.background picture-options zoom
+if [[ -z $mocha ]]; then
+    # O Cinnamon 6.8 migra esta chave para picture-uri-list e a esvazia; é o esperado.
+    gs org.cinnamon.desktop.background picture-uri "file://$wall"
+    gs org.cinnamon.desktop.background picture-options zoom
+    sleep 1
+fi
+if [[ -n $stock ]]; then
+    echo "== Catppuccin Mocha com Sapphire (cores, pastas, terminal, papel de parede e barras)"
+    "$repo/desktop/cinnamon/linuxmint/catppuccin.sh" aplicar
+fi
 
 echo "== Terminal"
 if command -v kitty >/dev/null; then

@@ -41,6 +41,15 @@ if [[ $cursor == Future-cursors && -d $src/cursors ]]; then
     sudo update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme "$dest/cursor.theme" 120
 fi
 
+# Tema e ícones gerados na home (catppuccin.sh): o login só lê os do sistema.
+for pair in "themes/$theme" "icons/$icons"; do
+    if [[ -d $HOME/.local/share/$pair && ! -d /usr/share/$pair || -f /usr/share/$pair/.dotfiles ]]; then
+        sudo rm -rf "/usr/share/${pair:?}"
+        sudo cp -rT --no-preserve=ownership "$HOME/.local/share/$pair" "/usr/share/$pair"
+        sudo touch "/usr/share/$pair/.dotfiles"
+        sudo chmod -R a+rX,go-w "/usr/share/$pair"
+    fi
+done
 sudo install -Dm644 "$wall" /usr/share/backgrounds/dotfiles-login
 # enable-hidpi=off: o automático olha só a tela do notebook (densa) e dobra a escala de todos os
 # monitores. Mantém as outras chaves do arquivo, que é o mesmo do programa "Janela de login".

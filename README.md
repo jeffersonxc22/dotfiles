@@ -223,7 +223,7 @@ Numa máquina instalada antes disso, depois do `git pull`:
 
 O Neovim usa Catppuccin e tenta acompanhar as cores de `kdeglobals`; o kitty
 recebe as cores do KDE por um serviço de usuário. Fora do KDE não há
-`kdeglobals`, e os dois ficam em Catppuccin Mocha + Sapphire fixo. O prompt é o preset `gruvbox-rainbow` do starship.
+`kdeglobals`, e os dois ficam em Catppuccin Mocha + Sapphire fixo. O prompt do starship segue a mesma paleta.
 Aplicativos Flatpak e libadwaita podem não respeitar todos os aspectos do tema.
 
 ## Atalhos (mesmas teclas em todos os desktops)
