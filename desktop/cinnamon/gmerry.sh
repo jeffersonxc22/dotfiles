@@ -10,7 +10,7 @@ gmerry="$HOME/Work/gmerry"
 
 # GIT_TERMINAL_PROMPT=0: sem o repositório no ar, o git pararia pedindo senha.
 if [[ ! -d $gmerry ]]; then
-    GIT_TERMINAL_PROMPT=0 git clone https://github.com/jeffersonxc22/gmerry "$gmerry" || true
+    GIT_TERMINAL_PROMPT=0 git clone https://github.com/kode-d-xeno/gmerry "$gmerry" || true
 fi
 # Sai com 0 para não derrubar o resto do instalador; o verify.sh acusa a falta.
 if [[ ! -x $gmerry/cinnamon/install.sh ]]; then

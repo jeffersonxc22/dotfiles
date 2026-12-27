@@ -64,7 +64,7 @@ Onde cada coisa entra:
 ## Instalação
 
 ```sh
-git clone https://github.com/jeffersonxc22/dotfiles.git ~/Work/dotfiles && cd ~/Work/dotfiles
+git clone https://github.com/kode-d-xeno/dotfiles.git ~/Work/dotfiles && cd ~/Work/dotfiles
 ./install.sh
 ```
 
