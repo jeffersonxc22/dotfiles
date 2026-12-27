@@ -1,0 +1,52 @@
+# Linux Mint
+
+Para o Linux Mint 27 (base Ubuntu 26.04) com Cinnamon. Rode `./install.sh` na raiz do
+repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer pasta (aqui, `~/dotfiles`).
+
+## O que fica como o Mint entrega
+
+- **Visual:** painel, tema, ícones, fontes e papel de parede do Mint. Dos dotfiles vêm os
+  atalhos, as 10 áreas de trabalho, o GMerry, o foco que segue o mouse, o cursor em tamanho
+  20, o efeito de abrir e fechar e os cantos de 8 px iguais em todas as janelas
+  (`desktop/cinnamon/linuxmint/` e a extensão Rounded Corners).
+- **Terminal:** Velocitty (sem kitty).
+- **Pastas da home:** em português; o `common/home.sh` não roda. O GMerry fica em `~/Work/gmerry`.
+- **Navegador padrão**, driver NVIDIA e Claude Code (instalação nativa em `~/.local/bin`).
+
+Claude Desktop, Cursor e Orca são opcionais:
+`EXTRAS="claude-desktop cursor orca" ./install.sh`
+
+## Docker
+
+São duas coisas separadas, dos mesmos repositórios oficiais:
+
+| | Docker Engine | Docker Sandboxes (`sbx`) |
+|---|---|---|
+| Isolamento | contêiner (kernel do PC) | microVM com kernel e Docker próprios |
+| Uso | projetos, Compose, CUDA | agentes de IA |
+| GPU | sim: `docker-gpu <imagem>` | não configurada |
+| Conta Docker | não precisa | `sbx login` |
+
+```sh
+docker-gpu ubuntu:24.04 nvidia-smi -L   # CUDA num contêiner
+sbx run claude                          # Claude Code numa microVM, na pasta atual
+```
+
+O `sbx` tem passagem de GPU, mas experimental: a placa sai do sistema e vai inteira para
+a microVM (VFIO), exige uma GPU que nada mais use e um pacote de driver montado à mão.
+Aqui a RTX é usada pelo Docker Engine, então isso fica desligado.
+Guia: <https://docs.docker.com/sandboxes-cli/configuration/gpu-passthrough/>.
+A Docker não testa nem dá suporte ao `sbx` no Linux Mint, só no Ubuntu.
+
+## Celular e outros aparelhos
+
+- **KDE Connect:** celular ↔ PC (notificações, arquivos, controle). Instale o app no
+  celular, na mesma rede, e pareie pelo ícone da bandeja.
+- **Warpinator:** já vem no Mint; envia arquivos entre computadores.
+- **Tailscale:** `sudo tailscale up` faz o login.
+
+## Depois de instalar
+
+1. Reinicie (zsh e grupos `docker` e `kvm`).
+2. `sudo systemctl enable --now keyd`, `sudo tailscale up`, `sbx login`.
+3. `./install.sh verify`.

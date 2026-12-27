@@ -4,26 +4,30 @@ check "10 áreas de trabalho fixas" bash -c '[[ $(gsettings get org.cinnamon.muf
 check "Meta+1 vai para a área 1" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.wm switch-to-workspace-1) == *"<Super>1"* ]]'
 check "Meta+0 vai para a área 10" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.wm switch-to-workspace-10) == *"<Super>0"* ]]'
 check "Meta+N não abre app da lista de janelas" bash -c '! grep -A4 "\"super-num-hotkeys\": {" "$HOME"/.config/cinnamon/spices/grouped-window-list@cinnamon.org/*.json | grep -q "\"value\": true"'
-check "a lista de janelas mostra os apps de todas as áreas" bash -c 'grep -A4 "\"show-all-workspaces\": {" "$HOME"/.config/cinnamon/spices/grouped-window-list@cinnamon.org/*.json | grep -q "\"value\": true"'
-check "áreas em grade 2×5: applet do repo no painel" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/workspace-grid@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":right:0:workspace-grid@dotfiles:"* ]]'
-check "uso de CPU, memória, GPU e disco: applet do repo à esquerda" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/usage@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":left:"[01]":usage@dotfiles:"* ]]'
-check "inibir suspensão (o Caffeine do Cinnamon) no painel" bash -c '[[ $(gsettings get org.cinnamon enabled-applets) == *":right:1:inhibit@cinnamon.org:"* ]]'
-check "Meta+Enter abre o terminal, que é o kitty" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.media-keys terminal) == *"<Super>Return"* && $(gsettings get org.cinnamon.desktop.default-applications.terminal exec) == *kitty* ]]'
-check "Meta+C abre o Claude" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings custom-list) == *dotfiles-claude* ]]'
+[[ $ID == linuxmint ]] || check "a lista de janelas mostra os apps de todas as áreas" bash -c 'grep -A4 "\"show-all-workspaces\": {" "$HOME"/.config/cinnamon/spices/grouped-window-list@cinnamon.org/*.json | grep -q "\"value\": true"'
+[[ $ID == linuxmint ]] || check "áreas em grade 2×5: applet do repo no painel" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/workspace-grid@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":right:0:workspace-grid@dotfiles:"* ]]'
+[[ $ID == linuxmint ]] || check "uso de CPU, memória, GPU e disco: applet do repo à esquerda" bash -c '[[ -f $HOME/.local/share/cinnamon/applets/usage@dotfiles/applet.js && $(gsettings get org.cinnamon enabled-applets) == *":left:"[01]":usage@dotfiles:"* ]]'
+[[ $ID == linuxmint ]] || check "inibir suspensão (o Caffeine do Cinnamon) no painel" bash -c '[[ $(gsettings get org.cinnamon enabled-applets) == *":right:1:inhibit@cinnamon.org:"* ]]'
+term=kitty; [[ $ID != linuxmint ]] || term=velocitty
+check "Meta+Enter abre o terminal, que é o $term" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.media-keys terminal) == *"<Super>Return"* && $(gsettings get org.cinnamon.desktop.default-applications.terminal exec) == *"$1"* ]]' _ "$term"
+# O Claude Desktop é opcional no Linux Mint.
+[[ $ID == linuxmint ]] && ! command -v claude-desktop >/dev/null || check "Meta+C abre o Claude" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings custom-list) == *dotfiles-claude* ]]'
 check "Meta+L bloqueia (sem o Melange na mesma tecla)" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.media-keys screensaver) == *"<Super>l"* && $(gsettings get org.cinnamon.desktop.keybindings looking-glass-keybinding) != *"<Super>l"* ]]'
-check "ícones Hatter-Tela" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface icon-theme) == *Hatter-Tela* ]]'
-check "cursor Future" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface cursor-theme) == *Future-cursors* ]]'
-check "fonte Inter (interface, barra de título e área de trabalho)" bash -c 'for k in "org.cinnamon.desktop.interface font-name" "org.cinnamon.desktop.wm.preferences titlebar-font" "org.nemo.desktop font"; do [[ $(gsettings get $k) == *Inter* ]] || { echo "$k"; exit 1; }; done'
-check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.cinnamon.desktop.background picture-uri; gsettings get org.cinnamon.desktop.background picture-uri-list 2>/dev/null) == *backgrounds/dotfiles.jpg* ]]'
-check "tema Colloid-Dark-Catppuccin (GTK, Cinnamon e bordas)" bash -c 'for k in "org.cinnamon.desktop.interface gtk-theme" "org.cinnamon.theme name" "org.cinnamon.desktop.wm.preferences theme"; do [[ $(gsettings get $k) == *Colloid-Dark-Catppuccin* ]] || { echo "$k"; exit 1; }; done'
+[[ $ID == linuxmint ]] || check "ícones Hatter-Tela" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface icon-theme) == *Hatter-Tela* ]]'
+[[ $ID == linuxmint ]] || check "cursor Future" bash -c '[[ $(gsettings get org.cinnamon.desktop.interface cursor-theme) == *Future-cursors* ]]'
+[[ $ID == linuxmint ]] || check "fonte Inter (interface, barra de título e área de trabalho)" bash -c 'for k in "org.cinnamon.desktop.interface font-name" "org.cinnamon.desktop.wm.preferences titlebar-font" "org.nemo.desktop font"; do [[ $(gsettings get $k) == *Inter* ]] || { echo "$k"; exit 1; }; done'
+[[ $ID == linuxmint ]] || check "papel de parede dos dotfiles" bash -c '[[ $(gsettings get org.cinnamon.desktop.background picture-uri; gsettings get org.cinnamon.desktop.background picture-uri-list 2>/dev/null) == *backgrounds/dotfiles.jpg* ]]'
+[[ $ID == linuxmint ]] || check "tema Colloid-Dark-Catppuccin (GTK, Cinnamon e bordas)" bash -c 'for k in "org.cinnamon.desktop.interface gtk-theme" "org.cinnamon.theme name" "org.cinnamon.desktop.wm.preferences theme"; do [[ $(gsettings get $k) == *Colloid-Dark-Catppuccin* ]] || { echo "$k"; exit 1; }; done'
 check "apps recebem a preferência de tema escuro (portal xapp)" bash -c '[[ $(gsettings get org.x.apps.portal color-scheme) == *prefer-dark* ]]'
 check "cantos arredondados: extensão instalada e habilitada" bash -c '[[ -d $HOME/.local/share/cinnamon/extensions/RoundedCorners@klangman && $(gsettings get org.cinnamon enabled-extensions) == *RoundedCorners@klangman* ]]'
-check "painel: janelas no centro, sem o Cinnamenu; menu padrão só sem o Vicinae" bash -c 'a=$(gsettings get org.cinnamon enabled-applets); [[ $a == *":center:0:grouped-window-list@cinnamon.org:"* && $a != *Cinnamenu@json* ]] && { command -v vicinae >/dev/null && [[ $a != *menu@cinnamon.org* ]] || [[ $a == *":left:0:menu@cinnamon.org:"* ]]; }'
+[[ $ID == linuxmint ]] || check "painel: janelas no centro, sem o Cinnamenu; menu padrão só sem o Vicinae" bash -c 'a=$(gsettings get org.cinnamon enabled-applets); [[ $a == *":center:0:grouped-window-list@cinnamon.org:"* && $a != *Cinnamenu@json* ]] && { command -v vicinae >/dev/null && [[ $a != *menu@cinnamon.org* ]] || [[ $a == *":left:0:menu@cinnamon.org:"* ]]; }'
 if command -v vicinae >/dev/null; then
     check "Meta e Meta+Espaço abrem o Vicinae, com o servidor ativo e sem layer-shell" bash -c '[[ $(gsettings get org.cinnamon.desktop.keybindings.custom-keybinding:/org/cinnamon/desktop/keybindings/custom-keybindings/dotfiles-vicinae/ binding) == *Super_L*"<Super>space"* ]] && systemctl --user is-active -q vicinae && vicinae ping >/dev/null && grep -q layer_shell "$HOME/.config/vicinae/settings.json"'
 else
-    check "Meta+Espaço abre o menu, com a foto de perfil" bash -c 'f=$(ls "$HOME"/.config/cinnamon/spices/menu@cinnamon.org/*.json | tail -1); python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"overlay-key\"][\"value\"] == \"Super_L::<Super>space\" and d[\"show-avatar\"][\"value\"]))" "$f"'
+    check "Meta+Espaço abre o menu" bash -c 'f=$(ls "$HOME"/.config/cinnamon/spices/menu@cinnamon.org/*.json | tail -1); python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d[\"overlay-key\"][\"value\"] == \"Super_L::<Super>space\"))" "$f"'
 fi
+[[ $ID != linuxmint ]] || check "cantos de 8 px iguais em todas as janelas (CSS do GTK e Rounded Corners)" bash -c 'for v in 3 4; do cmp "$1/desktop/cinnamon/linuxmint/gtk-$v.0.css" "$HOME/.config/gtk-$v.0/gtk.css" || exit 1; done; python3 -c "import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"corner-radius\"][\"value\"] != 8)" "$HOME/.config/cinnamon/spices/RoundedCorners@klangman/RoundedCorners@klangman.json"' _ "$repo"
+check "o foco segue o mouse" bash -c '[[ $(gsettings get org.cinnamon.desktop.wm.preferences focus-mode) == *sloppy* ]]'
 check "GMerry instalado e habilitado" bash -c '[[ -L $HOME/.local/share/cinnamon/extensions/gmerry@jeffersonxc22 && $(gsettings get org.cinnamon enabled-extensions) == *gmerry@jeffersonxc22* ]]'
 # Elemento exato '<Super>t' (\x27 é a aspa), para não casar <Super>Tab; inclui os atalhos personalizados.
 check "Meta+T livre" python3 -c '

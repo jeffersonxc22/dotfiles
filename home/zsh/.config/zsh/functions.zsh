@@ -29,3 +29,13 @@ podman-gpu() {
     command podman run --rm --device nvidia.com/gpu=all \
         --security-opt=label=disable "$@"
 }
+
+# Docker com todas as GPUs NVIDIA (CUDA). O sudo fica só para a sessão que ainda
+# não tem acesso ao socket (antes do novo login que aplica o grupo docker).
+docker-gpu() {
+    if [[ -w /var/run/docker.sock ]]; then
+        command docker run --rm --gpus all "$@"
+    else
+        sudo docker run --rm --gpus all "$@"
+    fi
+}

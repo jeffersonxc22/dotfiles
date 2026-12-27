@@ -20,7 +20,7 @@ pkg_install() { # pkg_install <pacote>...: instala pelo gerenciador da distro
     (($#)) || return 0
     case $ID in
         fedora) sudo dnf install -y --skip-unavailable "$@" ;;
-        pop) sudo apt-get install -y "$@" ;;
+        pop | linuxmint) sudo apt-get install -y "$@" ;;
         cachyos | omarchy) sudo pacman -S --needed --noconfirm "$@" ;;
         *) echo "ERRO: pkg_install não conhece a distro '$ID'." >&2; return 1 ;;
     esac
@@ -77,7 +77,8 @@ DESKTOP
     xdg-mime default antigravity-ide.desktop text/plain text/markdown application/json application/x-shellscript
     # CLIs pelos instaladores oficiais (conferem checksum e instalam em ~/.local/bin).
     command -v agy >/dev/null || curl -fsSL https://antigravity.google/cli/install.sh | bash
-    command -v cursor-agent >/dev/null || curl -fsSL https://cursor.com/install | bash
+    # SKIP_CURSOR_CLI=1: sem o Cursor (Linux Mint, onde ele é opcional).
+    [[ -n ${SKIP_CURSOR_CLI:-} ]] || command -v cursor-agent >/dev/null || curl -fsSL https://cursor.com/install | bash
 }
 
 install_obsidian() { # Flatpak do Flathub, verificado pela obsidian.md: igual nas duas distros e atualiza sozinho

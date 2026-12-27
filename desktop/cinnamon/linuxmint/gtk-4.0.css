@@ -1,0 +1,27 @@
+/* Janelas com os quatro cantos retos; quem arredonda todas igual é a extensão Rounded
+   Corners. Só a moldura: botões, menus e avisos seguem o tema. */
+:root {
+  --window-radius: 0px;
+}
+
+window.csd,
+window.csd > .titlebar,
+window.csd headerbar {
+  border-radius: 0;
+}
+
+/* O mesmo contorno de 1 px que o tema dá às janelas GTK3, no lugar da linha clara
+   da libadwaita. */
+window.csd {
+  outline-color: transparent;
+  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.75);
+}
+
+window.csd:backdrop {
+  box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.75);
+}
+
+window.csd.maximized,
+window.csd.fullscreen {
+  box-shadow: none;
+}

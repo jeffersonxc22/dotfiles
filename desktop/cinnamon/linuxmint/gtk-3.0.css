@@ -1,0 +1,15 @@
+/* Janelas com os quatro cantos retos; quem arredonda todas igual é a extensão Rounded
+   Corners. Só a moldura: botões, menus e avisos seguem o tema. */
+decoration,
+.csd decoration,
+.background,
+.background .titlebar,
+.background .titlebar:backdrop,
+.titlebar:not(headerbar),
+headerbar,
+headerbar:first-child,
+headerbar:last-child,
+headerbar:first-child:backdrop,
+headerbar:last-child:backdrop {
+  border-radius: 0;
+}

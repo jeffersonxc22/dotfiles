@@ -2,7 +2,7 @@
 # Detecta distro, desktop e shell. Só define variáveis e funções (sem set -e):
 # é sourced por install.sh, deploy.sh, verify.sh e lib.sh.
 #
-#   $ID                 distro, de /etc/os-release (fedora, pop, cachyos, omarchy)
+#   $ID                 distro, de /etc/os-release (fedora, pop, linuxmint, cachyos, omarchy)
 #   dotfiles_desktop    kde | cosmic | gnome | cinnamon | omarchy | none, pela sessão gráfica atual
 #   dotfiles_shell      shell de uso na distro (fish no CachyOS e no Omarchy, zsh nas outras)
 #   home_packages       pacotes Stow de home/ que valem para esta máquina
@@ -38,7 +38,9 @@ home_packages() {
     # No Omarchy, nvim, kitty e starship ficam com a distro: ela gera as cores
     # deles a partir do tema ativo e os pacotes daqui fixariam o Catppuccin.
     if [[ $ID == omarchy ]]; then printf '%s\n' git mise fontconfig bash fish; return; fi
-    echo nvim starship git mise fontconfig "$(dotfiles_shell)" | tr " " "\n"
-    # No COSMIC o terminal é o do próprio desktop; nos outros é o kitty.
-    [[ $(dotfiles_desktop) == cosmic ]] || echo kitty
+    echo nvim starship git mise "$(dotfiles_shell)" | tr " " "\n"
+    # O fontconfig troca a fonte padrão pela Inter; no Linux Mint fica a da distro.
+    [[ $ID == linuxmint ]] || echo fontconfig
+    # No COSMIC e no Linux Mint o terminal é o que já vem; nos outros é o kitty.
+    [[ $(dotfiles_desktop) == cosmic || $ID == linuxmint ]] || echo kitty
 }

@@ -1,0 +1,19 @@
+# Só Linux Mint (apt, base Ubuntu). O apt falha se um nome não existir: corrija aqui.
+# O terminal é o Velocitty, que já vem no Mint: o kitty não entra.
+# Docker, mise e Tailscale vêm dos repositórios oficiais (install.sh), não desta lista.
+
+# Shell: zsh (zsh-plugins.sh liga /usr/share/<nome> em ~/.local/share/zsh/plugins)
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+
+# Nomes próprios do Debian/Ubuntu
+fd-find
+python3
+gh
+
+# Fontes
+fonts-inter
+
+# Celular ↔ PC (entre computadores, o Mint já traz o Warpinator)
+kdeconnect

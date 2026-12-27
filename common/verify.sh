@@ -70,15 +70,18 @@ check "cmd claude" command -v claude
 # No CachyOS o único navegador é o Firefox.
 [[ $ID == cachyos ]] || check "cmd google-chrome" bash -c 'command -v google-chrome || command -v google-chrome-stable'
 check "Slack" bash -c 'command -v slack || flatpak info com.slack.Slack'
-for c in antigravity-ide agy cursor cursor-agent; do check "cmd $c" command -v "$c"; done
+for c in antigravity-ide agy; do check "cmd $c" command -v "$c"; done
+# No Linux Mint o Cursor e o Orca são opcionais (EXTRAS em distro/linuxmint/install.sh).
+[[ $ID == linuxmint ]] || for c in cursor cursor-agent; do check "cmd $c" command -v "$c"; done
 for t in text/plain text/markdown application/json application/x-shellscript; do
     check "Antigravity IDE padrão para $t" bash -c '[[ $(xdg-mime query default "$1") == antigravity-ide.desktop ]]' _ "$t"
 done
-[[ $ID == cachyos || $ID == omarchy ]] || check "Orca (pacote orca-ide)" bash -c 'rpm -q orca-ide 2>/dev/null || dpkg -s orca-ide 2>/dev/null'
+[[ $ID == cachyos || $ID == omarchy || $ID == linuxmint ]] || check "Orca (pacote orca-ide)" bash -c 'rpm -q orca-ide 2>/dev/null || dpkg -s orca-ide 2>/dev/null'
 # No Omarchy o Obsidian é o pacote da distro e o navegador padrão é o Chrome.
 if [[ $ID != omarchy ]]; then
 check "Obsidian (Flatpak)" flatpak info md.obsidian.Obsidian
-check "Firefox navegador padrão" bash -c '[[ $(xdg-settings get default-web-browser) == *firefox.desktop ]]'
+# No Linux Mint o navegador padrão é escolha de cada um.
+[[ $ID == linuxmint ]] || check "Firefox navegador padrão" bash -c '[[ $(xdg-settings get default-web-browser) == *firefox.desktop ]]'
 fi
 # shellcheck disable=SC1090
 [[ -r $repo/distro/$ID/verify.sh ]] && source "$repo/distro/$ID/verify.sh"
@@ -108,6 +111,8 @@ else
     check "contêiner Podman enxerga a GPU" timeout 300 podman run --rm --device nvidia.com/gpu=all --security-opt=label=disable docker.io/library/ubuntu:24.04 nvidia-smi -L
 fi
 fi
+# No Linux Mint as pastas da home ficam no idioma do sistema (sem common/home.sh).
+if [[ $ID != linuxmint ]]; then
 echo "## Home"
 for d in Desktop Downloads Documents Music Pictures Videos Templates Public Work; do
     check "~/$d" test -d "$HOME/$d"
@@ -116,5 +121,6 @@ for kv in DESKTOP=Desktop DOWNLOAD=Downloads DOCUMENTS=Documents PROJECTS=Work M
     PICTURES=Pictures VIDEOS=Videos TEMPLATES=Templates PUBLICSHARE=Public; do
     check "XDG_${kv%%=*}_DIR em ~/${kv#*=}" test "$(xdg-user-dir "${kv%%=*}")" = "$HOME/${kv#*=}"
 done
+fi
 echo "## Resumo: $ok OK, $fail FAIL"
 } | tee "$log"

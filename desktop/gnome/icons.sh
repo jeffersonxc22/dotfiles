@@ -28,8 +28,8 @@ done
 # autor publicar outra versão, o sha256 deixa de bater: confira o zip novo e
 # atualize hatter_version e hatter_sha.
 hatter_id=2146096
-hatter_version=4.2
-hatter_sha=af454c326add68f0050b1df9785199c5d2671473da313061c7665d8cc5275687
+hatter_version=4.4
+hatter_sha=9b76cdd498fe1d1712b85e2bbed70e4c8677cf40eb2d7bb71c01356f1e84ba24
 if [[ ! -f $hatter/index.theme || $(cat "$hatter/.version" 2>/dev/null) != "$hatter_version" ]]; then
     echo "== Ícones Hatter $hatter_version (gnome-look.org/p/$hatter_id)"
     tmp="$(mktemp -d)"

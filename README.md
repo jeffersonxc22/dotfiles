@@ -28,6 +28,7 @@ do próprio Omarchy). Ele usa `common/` e as duas pastas dele, nada de `distro/c
 | `distro/omarchy/` | distro | `install.sh`, `packages.txt`, `verify.sh` |
 | `distro/fedora/` | distro | `install.sh`, `packages.txt`, `drivers.sh`, `kitty-official.sh`, `upgrade.sh`, `verify.sh` |
 | `distro/pop/` | distro | `install.sh`, `packages.txt`, `verify.sh` |
+| `distro/linuxmint/` | distro | `install.sh`, `packages.txt`, `verify.sh`; Linux Mint com Cinnamon, ver `distro/linuxmint/README.md` |
 | `desktop/gnome/` | desktop | `install.sh`, `apply.sh` (gsettings), `gsconnect.sh`, `verify.sh`; ver `desktop/gnome/README.md` |
 | `desktop/cinnamon/` | desktop | `install.sh`, `apply.sh` (gsettings em `org.cinnamon.*`), `verify.sh`; ver `desktop/cinnamon/README.md` |
 | `desktop/omarchy/` | desktop | `install.sh`, `pre-deploy.sh`, `verify.sh` e `home/` (pacote Stow com os overrides de `~/.config/hypr` e `~/.config/uwsm`); ver `desktop/omarchy/README.md` |

@@ -26,10 +26,12 @@ pkg_install "${packages[@]}"
 [[ $ID != cachyos ]] || paru -S --needed --noconfirm vicinae-bin
 
 step 2 "Ícones, cursor e tema (scripts de desktop/gnome), extensões Rounded Corners e GMerry"
-"$repo/common/theme-assets.sh"
-"$repo/desktop/gnome/icons.sh"
-"$repo/common/cursor.sh"
-"$repo/desktop/gnome/gtk-theme.sh"
+if [[ $ID != linuxmint ]]; then # no Linux Mint o visual é o padrão da distro
+    "$repo/common/theme-assets.sh"
+    "$repo/desktop/gnome/icons.sh"
+    "$repo/common/cursor.sh"
+    "$repo/desktop/gnome/gtk-theme.sh"
+fi
 "$repo/desktop/cinnamon/spices.sh"
 "$repo/desktop/cinnamon/gmerry.sh"
 

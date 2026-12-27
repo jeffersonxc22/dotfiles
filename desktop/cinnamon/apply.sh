@@ -11,6 +11,12 @@
 # Uso: ./desktop/cinnamon/apply.sh --apply   (dentro da sessão Cinnamon; idempotente)
 set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=../../common/env.sh
+source "$repo/common/env.sh"
+# No Linux Mint o visual é o padrão da distro (painel, tema, fontes, ícones, papel de
+# parede); daqui vêm os atalhos, as áreas de trabalho, os cantos de 8 px iguais em todas
+# as janelas, o tamanho do cursor e o efeito de abrir e fechar.
+if [[ $ID == linuxmint ]]; then stock=1; else stock=; fi
 if [[ ${1:-} != --apply || $# != 1 ]]; then
     echo 'Uso: ./desktop/cinnamon/apply.sh --apply (sessão Cinnamon ativa; altera atalhos, áreas de trabalho e aparência)'
     exit 1
@@ -67,7 +73,7 @@ fi
 echo "== Atalhos personalizados, extensão e painel: Vicinae, Claude, configurações, Herdr, cantos arredondados e relógio"
 # Só entram os programas instalados. Atalhos personalizados que não são dos
 # dotfiles (id sem o prefixo dotfiles-) são mantidos.
-REPO="$repo" python3 - <<'PY'
+REPO="$repo" STOCK="$stock" python3 - <<'PY'
 import ast, glob, json, os, shutil, subprocess, time
 
 SCHEMA = "org.cinnamon.desktop.keybindings"
@@ -96,6 +102,8 @@ for ident, name, command, binding in wanted:
     print(f"  {' '.join(binding):<18} {command}")
 gset(SCHEMA, "custom-list", str(ids))
 
+stock = bool(os.environ["STOCK"])  # painel padrão: só as teclas dos applets mudam
+
 # Extensão e painel do vídeo de referência (README desta pasta); só com os
 # extras instalados pelo spices.sh. Applets que já estão no painel mantêm o id.
 share = os.path.expanduser("~/.local/share/cinnamon")
@@ -110,42 +118,43 @@ if os.path.isdir(f"{share}/extensions/RoundedCorners@klangman"):
     if "RoundedCorners@klangman" not in exts:
         gset("org.cinnamon", "enabled-extensions", str(exts + ["RoundedCorners@klangman"]))
 
-# Applet das áreas em grade: symlink para o repo. O painel sobe para 56 px para
-# caber duas fileiras de botões grandes; outros painéis mantêm a altura.
-os.makedirs(f"{share}/applets", exist_ok=True)
-for applet in ("workspace-grid@dotfiles", "usage@dotfiles"):
-    link = f"{share}/applets/{applet}"
-    if not os.path.islink(link):
-        os.symlink(os.path.join(os.environ["REPO"], "desktop/cinnamon/applets", applet), link)
-first = (glist("enabled-applets") or ["panel1"])[0].split(":")[0].removeprefix("panel")
-heights = [f"{first}:56" if h.split(":")[0] == first else h for h in glist("panels-height")]
-if heights != glist("panels-height"):
-    gset("org.cinnamon", "panels-height", str(heights))
-
-# Com o Vicinae o menu sai do painel; sem ele fica o menu padrão do Cinnamon,
-# que é o que mostra a foto de perfil (o Cinnamenu não tem).
 menu = [] if shutil.which("vicinae") else ["menu@cinnamon.org"]
-cur = [e.split(":") for e in glist("enabled-applets")]
-panel = cur[0][0] if cur else "panel1"
-ids = {uuid: int(i) for _, _, _, uuid, i in cur}
-nxt = max([int(subprocess.check_output(["gsettings", "get", "org.cinnamon", "next-applet-id"]))] + [i + 1 for i in ids.values()])
-left = menu + ["usage@dotfiles"]  # uso de CPU, memória, GPU e disco, cada um num anel que se enche com a porcentagem, com o número e o nome no meio
-grid = "workspace-grid@dotfiles"  # áreas de trabalho em grade 2×5 (applet deste repo), à direita, antes da bandeja
-center = ["grouped-window-list@cinnamon.org"]                 # janelas abertas no centro
-# Saem o Cinnamenu, o separador ao lado do menu e o "mostrar área de trabalho" do canto (é o Meta+D).
-inhibit = "inhibit@cinnamon.org"  # o "Caffeine" do próprio Cinnamon: um clique impede suspensão e protetor de tela
-gone = {"Cinnamenu@json", "separator@cinnamon.org", "cornerbar@cinnamon.org", "workspace-switcher@cinnamon.org", "menu@cinnamon.org", grid, inhibit, *left, *center}
-right = [grid, inhibit] + [u for _, zone, pos, u, _ in sorted(cur, key=lambda e: (e[1] != "right", int(e[2]))) if u not in gone]
-wanted = []
-for zone, uuids in (("left", left), ("center", center), ("right", right)):
-    for pos, uuid in enumerate(uuids):
-        if uuid not in ids:
-            ids[uuid], nxt = nxt, nxt + 1
-        wanted.append(f"{panel}:{zone}:{pos}:{uuid}:{ids[uuid]}")
-if wanted != [":".join(e) for e in cur]:
-    gset("org.cinnamon", "next-applet-id", str(nxt))
-    gset("org.cinnamon", "enabled-applets", str(wanted))
-    print("  painel: uso à esquerda, janelas no centro, áreas à direita")
+if not stock:
+    # Applet das áreas em grade: symlink para o repo. O painel sobe para 56 px para
+    # caber duas fileiras de botões grandes; outros painéis mantêm a altura.
+    os.makedirs(f"{share}/applets", exist_ok=True)
+    for applet in ("workspace-grid@dotfiles", "usage@dotfiles"):
+        link = f"{share}/applets/{applet}"
+        if not os.path.islink(link):
+            os.symlink(os.path.join(os.environ["REPO"], "desktop/cinnamon/applets", applet), link)
+    first = (glist("enabled-applets") or ["panel1"])[0].split(":")[0].removeprefix("panel")
+    heights = [f"{first}:56" if h.split(":")[0] == first else h for h in glist("panels-height")]
+    if heights != glist("panels-height"):
+        gset("org.cinnamon", "panels-height", str(heights))
+
+    # Com o Vicinae o menu sai do painel; sem ele fica o menu padrão do Cinnamon,
+    # que é o que mostra a foto de perfil (o Cinnamenu não tem).
+    cur = [e.split(":") for e in glist("enabled-applets")]
+    panel = cur[0][0] if cur else "panel1"
+    ids = {uuid: int(i) for _, _, _, uuid, i in cur}
+    nxt = max([int(subprocess.check_output(["gsettings", "get", "org.cinnamon", "next-applet-id"]))] + [i + 1 for i in ids.values()])
+    left = menu + ["usage@dotfiles"]  # uso de CPU, memória, GPU e disco, cada um num anel que se enche com a porcentagem, com o número e o nome no meio
+    grid = "workspace-grid@dotfiles"  # áreas de trabalho em grade 2×5 (applet deste repo), à direita, antes da bandeja
+    center = ["grouped-window-list@cinnamon.org"]                 # janelas abertas no centro
+    # Saem o Cinnamenu, o separador ao lado do menu e o "mostrar área de trabalho" do canto (é o Meta+D).
+    inhibit = "inhibit@cinnamon.org"  # o "Caffeine" do próprio Cinnamon: um clique impede suspensão e protetor de tela
+    gone = {"Cinnamenu@json", "separator@cinnamon.org", "cornerbar@cinnamon.org", "workspace-switcher@cinnamon.org", "menu@cinnamon.org", grid, inhibit, *left, *center}
+    right = [grid, inhibit] + [u for _, zone, pos, u, _ in sorted(cur, key=lambda e: (e[1] != "right", int(e[2]))) if u not in gone]
+    wanted = []
+    for zone, uuids in (("left", left), ("center", center), ("right", right)):
+        for pos, uuid in enumerate(uuids):
+            if uuid not in ids:
+                ids[uuid], nxt = nxt, nxt + 1
+            wanted.append(f"{panel}:{zone}:{pos}:{uuid}:{ids[uuid]}")
+    if wanted != [":".join(e) for e in cur]:
+        gset("org.cinnamon", "next-applet-id", str(nxt))
+        gset("org.cinnamon", "enabled-applets", str(wanted))
+        print("  painel: uso à esquerda, janelas no centro, áreas à direita")
 
 # O Cinnamon cria o JSON de um applet ou extensão novo ao carregá-lo: espera até 10 s.
 new = [u for u in ("extensions/RoundedCorners@klangman",) if os.path.isdir(f"{share}/{u}")] + [f"applets/{u}" for u in menu]
@@ -158,8 +167,16 @@ for _ in range(20):
 # painel não há arquivo e nada é feito. O Cinnamon não relê o arquivo sozinho:
 # quem teve opção alterada é recarregado no fim.
 changed = set()
+# No Linux Mint os cantos seguem o tema: 8 px e contorno de 1 px.
+mint_corners = [
+    ("RoundedCorners@klangman", "auto-include", True),
+    ("RoundedCorners@klangman", "corner-radius", 8),
+    ("RoundedCorners@klangman", "border-mode", "match"),
+    ("RoundedCorners@klangman", "border-width", 1),
+    ("RoundedCorners@klangman", "disable-maximized", True),
+]
 menu_key = "Super_L::<Super>space"  # Meta sozinho abre o menu; Meta+Espaço entra no lugar do Super direito
-for applet, key, value in [
+for applet, key, value in [option for option in [
     ("menu@cinnamon.org", "overlay-key", menu_key),
     ("menu@cinnamon.org", "show-avatar", True),       # foto de perfil (~/.face) no topo da barra lateral
     ("menu@cinnamon.org", "menu-custom", True),       # só o logo do Cinnamon, sem o texto "Menu"
@@ -176,7 +193,7 @@ for applet, key, value in [
     ("RoundedCorners@klangman", "border-width", 2),
     # Com os gaps do GMerry a maximizada não encosta nas bordas: mantém cantos e borda.
     ("RoundedCorners@klangman", "disable-maximized", False),
-]:
+] if not stock or option[1] in ("overlay-key", "super-num-hotkeys")] + (mint_corners if stock else []):
     for path in glob.glob(f"{spices}/{applet}/*.json"):
         with open(path) as f:
             conf = json.load(f)
@@ -195,13 +212,31 @@ for uuid in sorted(changed):
 PY
 
 echo "== Janelas e Nemo"
+if [[ -z $stock ]]; then
 # Rolar sobre a barra de título muda a opacidade da janela.
 gs org.cinnamon.desktop.wm.preferences action-scroll-titlebar opacity
+fi
 # O foco segue o mouse; a janela só sobe ao clicar.
 gs org.cinnamon.desktop.wm.preferences focus-mode sloppy
+if [[ -n $stock ]]; then
+    # Cursor um pouco menor que o padrão (24) e efeito de abrir e fechar no lugar do "voar".
+    gs "$iface" cursor-size 20
+    gs org.gnome.desktop.interface cursor-size 20
+    gs org.cinnamon desktop-effects-map traditional
+    gs org.cinnamon desktop-effects-close traditional
+    gs org.cinnamon window-effect-speed 0 # 0 é a mais lenta
+    # O tema do Mint arredonda GTK3 e libadwaita de formas diferentes: o CSS deixa as duas
+    # retas e o Rounded Corners aplica os 8 px. Vale para programas abertos depois.
+    for v in 3 4; do
+        css="$repo/desktop/cinnamon/linuxmint/gtk-$v.0.css" dst="$HOME/.config/gtk-$v.0/gtk.css"
+        cmp -s "$css" "$dst" && continue
+        [[ ! -e $dst ]] || cp "$dst" "$dst.antes-dotfiles-$(date +%s)"
+        install -Dm644 "$css" "$dst"
+    done
+fi
 # Super+arrastar em qualquer ponto da janela move (esquerdo) ou redimensiona (direito), como no GNOME.
 gs org.cinnamon.desktop.wm.preferences mouse-button-modifier '<Super>'
-if command -v nemo >/dev/null; then
+if [[ -z $stock ]] && command -v nemo >/dev/null; then
     nemo=org.nemo.preferences
     gs "$nemo" date-format informal # "Ontem", dia da semana
     for b in open-in-terminal show-thumbnails toggle-extra-pane; do gs "$nemo" "show-$b-toolbar" true; done
@@ -209,19 +244,19 @@ fi
 
 echo "== Fontes, ícones, cursor e tema"
 # $(...) em vez de `fc-list | grep -q`: com pipefail o grep -q fecha o pipe cedo.
-if [[ -n $(fc-list 'Inter' family) ]]; then
+if [[ -z $stock && -n $(fc-list 'Inter' family) ]]; then
     gs "$iface" font-name 'Inter 11'
     # Barra de título e ícones da área de trabalho têm chave própria; sem isso ficam em Adwaita Sans.
     gs org.cinnamon.desktop.wm.preferences titlebar-font 'Inter Bold 11'
     command -v nemo >/dev/null && gs org.nemo.desktop font 'Inter 11'
 fi
 # O Cinnamon lê a fonte monoespaçada do schema do GNOME.
-[[ -n $(fc-list 'JetBrainsMono Nerd Font' family) ]] \
+[[ -z $stock && -n $(fc-list 'JetBrainsMono Nerd Font' family) ]] \
     && gs org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 11'
 # Mesmos ícones e cursor do GNOME (desktop/gnome/icons.sh e common/cursor.sh); sem eles, fica o padrão.
-[[ -f $HOME/.local/share/icons/Hatter-Tela/index.theme ]] && gs "$iface" icon-theme Hatter-Tela
+[[ -z $stock && -f $HOME/.local/share/icons/Hatter-Tela/index.theme ]] && gs "$iface" icon-theme Hatter-Tela
 for cursor in Future-cursors catppuccin-mocha-sapphire-cursors; do
-    if [[ -f $HOME/.local/share/icons/$cursor/index.theme ]]; then
+    if [[ -z $stock && -f $HOME/.local/share/icons/$cursor/index.theme ]]; then
         gs "$iface" cursor-theme "$cursor"
         break
     fi
@@ -229,7 +264,7 @@ done
 
 # Tema Colloid-Dark-Catppuccin (desktop/gnome/gtk-theme.sh) nos apps GTK, no painel/menus e nas bordas de janela.
 tema=$HOME/.local/share/themes/Colloid-Dark-Catppuccin
-if [[ -f $tema/gtk-3.0/gtk.css ]]; then
+if [[ -z $stock && -f $tema/gtk-3.0/gtk.css ]]; then
     gs "$iface" gtk-theme Colloid-Dark-Catppuccin
     # Preferência claro/escuro que o portal do Cinnamon (xapp) informa a apps libadwaita,
     # Electron, navegadores e Flatpak; o padrão é "sem preferência", que eles leem como claro.
@@ -238,14 +273,16 @@ if [[ -f $tema/gtk-3.0/gtk.css ]]; then
     [[ -d $tema/metacity-1 ]] && gs org.cinnamon.desktop.wm.preferences theme Colloid-Dark-Catppuccin
 fi
 
+if [[ -z $stock ]]; then
 echo "== Papel de parede (o bloqueio de tela usa o mesmo)"
 wall="$HOME/.local/share/backgrounds/dotfiles.jpg"
 install -Dm644 "$repo/common/wallpaper.jpg" "$wall"
 # O Cinnamon 6.8 migra esta chave para picture-uri-list e a esvazia; é o esperado.
 gs org.cinnamon.desktop.background picture-uri "file://$wall"
 gs org.cinnamon.desktop.background picture-options zoom
+fi
 
-echo "== kitty como terminal padrão"
+echo "== Terminal"
 if command -v kitty >/dev/null; then
     gs org.cinnamon.desktop.default-applications.terminal exec kitty
 else
