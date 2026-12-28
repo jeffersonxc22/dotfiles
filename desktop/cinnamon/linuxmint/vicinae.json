@@ -1,0 +1,13 @@
+{
+   "$schema": "https://vicinae.com/schemas/config.json",
+   "telemetry": { "system_info": false },
+   "input_server": { "enabled": false },
+   "close_on_focus_loss": false,
+   "pop_to_root_on_close": true,
+   "font": { "normal": { "family": "Inter" } },
+   "theme": {
+      "light": { "name": "catppuccin-mocha-sapphire", "icon_theme": "auto" },
+      "dark": { "name": "catppuccin-mocha-sapphire", "icon_theme": "auto" }
+   },
+   "launcher_window": { "layer_shell": { "enabled": false } }
+}

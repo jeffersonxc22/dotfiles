@@ -1,13 +1,9 @@
 #!/usr/bin/python3
-"""Gera o tema Mint-Y-Dark-Mocha nas cores do Catppuccin Mocha com destaque Sapphire:
-- GTK 3 e 4: o tema GTK oficial do Catppuccin (catppuccin/gtk), sem mudança;
-- barra e menus: o tema "cinnamon" instalado, só com outras cores (o oficial, de 2024, não conhece o
-  menu do Cinnamon 6.8);
-- libadwaita e GTK 2: o Mint-Y-Dark-Blue instalado, com outras cores e a barra de janela do oficial.
-Gera também as pastas e o papel de parede. Usa o Python do sistema (cairo e PIL). Quem baixa o
-oficial e aplica é o catppuccin.sh.
+"""Gera o tema Mint-Y-Dark-Mocha: o Mint-Y-Dark-Blue (aplicativos) e o tema "cinnamon" (barra e
+menus) instalados, com as cores do Catppuccin Mocha. Só troca cor: forma, espaço e canto ficam.
+Gera também o papel de parede. Usa o Python do sistema (cairo e PIL). Quem aplica é o catppuccin.sh.
 
-Uso: catppuccin.py <pasta do tema> <arquivo do papel de parede> <pasta dos ícones> <tema oficial>"""
+Uso: catppuccin.py <pasta do tema> <arquivo do papel de parede> <pasta dos ícones>"""
 import colorsys, math, re, shutil, sys
 from pathlib import Path
 
@@ -151,27 +147,11 @@ ADWAITA = {
     "accent": ACCENT, "accent-bg": ACCENT, "accent-fg": CRUST, "destructive": "f38ba8", "destructive-bg": "f38ba8", "destructive-fg": CRUST,
     "success": "a6e3a1", "success-bg": "a6e3a1", "success-fg": CRUST, "warning": "f9e2af", "warning-bg": "f9e2af", "warning-fg": CRUST,
     "error": "f38ba8", "error-bg": "f38ba8", "error-fg": CRUST, "window-bg": BASE, "window-fg": TEXT, "view-bg": BASE, "view-fg": TEXT,
-    "headerbar-bg": MANTLE, "headerbar-fg": TEXT, "headerbar-backdrop": BASE, "sidebar-bg": MANTLE, "sidebar-fg": TEXT, "sidebar-backdrop": MANTLE,
+    "headerbar-bg": MANTLE, "headerbar-fg": TEXT, "headerbar-backdrop": MANTLE, "sidebar-bg": MANTLE, "sidebar-fg": TEXT, "sidebar-backdrop": MANTLE,
     "secondary-sidebar-bg": MANTLE, "secondary-sidebar-fg": TEXT, "secondary-sidebar-backdrop": MANTLE, "card-bg": "313244", "card-fg": TEXT,
     "dialog-bg": BASE, "dialog-fg": TEXT, "popover-bg": "313244", "popover-fg": TEXT, "overview-bg": CRUST, "overview-fg": TEXT,
     "thumbnail-bg": "313244", "thumbnail-fg": TEXT,
 }
-
-
-# Barra da janela nos programas libadwaita, que o tema oficial não alcança: as medidas e as cores dele.
-DOTS = {"close": "f38ba8", "minimize": "f9e2af", "maximize": "a6e3a1"}
-
-
-def titlebar():
-    out = ["\n/* Barra da janela como no tema GTK do Catppuccin */\nheaderbar { min-height: 48px; }\nwindowcontrols, windowcontrols.start, windowcontrols.end { border-spacing: 6px; }\n"]
-    shape = "background-image: none; box-shadow: none; filter: none; border-radius: 100%; padding: 0; min-width: 16px; min-height: 16px; -gtk-icon-size: 16px; color: transparent;"
-    for name, color in DOTS.items():
-        dot = f"windowcontrols > button.{name}"
-        out.append(f"windowcontrols > button.image-button.{name}:not(.raised) {{ min-width: 16px; min-height: 16px; padding: 0; margin: 0 4px; background: none; box-shadow: none; }}\n")
-        out.append(f"{dot} > image, {dot}:active > image {{ background-color: #{color}; {shape} }}\n")
-        out.append(f"{dot}:backdrop > image {{ background-color: rgba(239, 241, 245, 0.3); {shape} }}\n")
-        out.append(f"{dot}:hover > image, {dot}:hover:backdrop > image {{ background-color: color-mix(in srgb, #{color} 60%, #{CRUST}); {shape} }}\n")
-    return "".join(out)
 
 
 def adwaita(text):
@@ -191,10 +171,32 @@ PANELS = f"""
   color: #{ACCENT}; }}
   .panel-top .applet-box:hover, .panel-bottom .applet-box:hover, .panel-left .applet-box:hover, .panel-right .applet-box:hover {{
     background-color: #313244; }}
+/* Cada item da bandeja na sua cor; o menu e o relógio ficam no destaque. Os do xapp-status (atualizações,
+   Bluetooth, placa de vídeo) não têm classe própria: quem os pinta é a extensão destaque@kode-d-xeno. */
+.panel-top .gmerry-applet {{ color: #f5c2e7; }}
+.panel-top .notifications-cinnamon-org-applet {{ color: #f38ba8; }}
+.panel-top .printers-cinnamon-org-applet {{ color: #cba6f7; }}
+.panel-top .removable-drives-cinnamon-org-applet {{ color: #f9e2af; }}
+.panel-top .keyboard-cinnamon-org-applet {{ color: #b4befe; }}
+.panel-top .favorites-cinnamon-org-applet {{ color: #eba0ac; }}
+.panel-top .network-cinnamon-org-applet {{ color: #a6e3a1; }}
+.panel-top .sound-cinnamon-org-applet {{ color: #fab387; }}
+.panel-top .power-cinnamon-org-applet {{ color: #f9e2af; }}
+.panel-top .workspace-button {{
+  width: 1.7em; border: none; border-radius: 6px; margin: 4px 1px;
+  color: #7f849c; background-color: transparent; }}
+  .panel-top .workspace-button:hover {{
+    background-color: #313244; }}
+  .panel-top .workspace-button:outlined, .panel-top .workspace-button:outlined:hover {{
+    color: #{CRUST}; background-color: #{ACCENT}; }}
+  .panel-top .workspace-button.gmerry-used {{
+    color: #{TEXT}; }}
+  .panel-top .workspace-button.gmerry-used:outlined {{
+    color: #{CRUST}; }}
 """
 
 
-def build(dest, official):
+def build(dest):
     shutil.rmtree(dest, ignore_errors=True)
     for part in sorted(p for p in APPS.iterdir() if p.is_dir() and re.match(r"gtk-|libada|libadwaita", p.name)):
         for src in part.rglob("*"):
@@ -203,7 +205,7 @@ def build(dest, official):
             dst = dest / src.relative_to(APPS)
             dst.parent.mkdir(parents=True, exist_ok=True)
             if part.name.startswith("lib") and src.suffix == ".css":
-                dst.write_text(adwaita(src.read_text()) + titlebar())
+                dst.write_text(adwaita(src.read_text()))
             elif src.suffix == ".css":
                 dst.write_text(css(src.read_text(), "apps"))
             elif src.suffix == ".png" and src.parent.name == "assets":
@@ -212,10 +214,6 @@ def build(dest, official):
                 dst.write_text(recolor(src.read_text(), "apps"))
             else:
                 shutil.copy(src, dst)
-    # GTK 3 e 4: o tema oficial, com as medidas e os botões dele.
-    for part in ("gtk-3.0", "gtk-4.0"):
-        shutil.rmtree(dest / part)
-        shutil.copytree(official / part, dest / part)
     shell = dest / "cinnamon"
     shell.mkdir()
     for src in SHELL.iterdir():
@@ -258,8 +256,15 @@ def icons(dest):
             raw = im.tobytes()
             im.putdata([one(tuple(raw[i:i + 4])) for i in range(0, len(raw), 4)])
             im.save(dst)
+    # O logo do Vicinae é preto e branco e a bandeja não o pinta: aqui vai só a lua, em mauve.
+    (dest / "apps/scalable").mkdir(parents=True)
+    (dest / "apps/scalable/vicinae.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="36 36 440 440">'
+        '<circle cx="256" cy="256" r="196" fill="none" stroke="#cba6f7" stroke-width="32"/>'
+        '<path fill="#cba6f7" d="M335 110A166 166 0 1 0 335 402A154 154 0 0 1 335 110Z"/></svg>\n')
     index = Path("/usr/share/icons/Mint-Y-Blue/index.theme").read_text()
-    (dest / "index.theme").write_text(index.replace("Name=Mint-Y-Blue", f"Name={dest.name}"))
+    index = index.replace("Name=Mint-Y-Blue", f"Name={dest.name}").replace("\nDirectories=", "\nDirectories=apps/scalable,")
+    (dest / "index.theme").write_text(index.rstrip() + "\n\n[apps/scalable]\nContext=Applications\nSize=64\nMinSize=8\nMaxSize=512\nType=Scalable\n")
 
 
 def wallpaper(path, w=3840, h=2160):
@@ -291,8 +296,8 @@ def wallpaper(path, w=3840, h=2160):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
-    build(Path(sys.argv[1]), Path(sys.argv[4]))
+    build(Path(sys.argv[1]))
     wallpaper(Path(sys.argv[2]))
     icons(Path(sys.argv[3]))

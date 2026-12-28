@@ -1,9 +1,9 @@
 #!/usr/bin/python3
-"""Divide a barra única do Cinnamon em duas: fina em cima (menu, relógio no centro, bandeja) e a
-de baixo só com os aplicativos, no centro. Os outros monitores ganham a barra de cima com o relógio.
-Os itens mantêm o número, e com ele a configuração. Pode rodar de novo: só cria o que falta.
-Quem chama, e guarda a volta, é o catppuccin.sh."""
-import json, os, time
+"""Uma barra só, fina, em cima: menu e janelas abertas à esquerda, áreas de trabalho no centro,
+bandeja e relógio à direita. A de baixo sai. Os outros monitores ganham a de cima com as áreas e o relógio. Os itens mantêm o número,
+e com ele a configuração. Pode rodar de novo: só muda o que falta. Quem chama, e guarda a volta, é o
+catppuccin.sh."""
+import json, os, subprocess, sys, time
 from pathlib import Path
 
 import gi
@@ -13,6 +13,8 @@ from gi.repository import Gdk, Gio
 
 ALTURA = 32
 RELOGIO = "calendar@cinnamon.org"
+AREAS = "workspace-switcher@cinnamon.org"
+JANELAS = ("grouped-window-list@", "window-list@", "panel-launchers@")
 s = Gio.Settings(schema_id="org.cinnamon")
 
 
@@ -28,6 +30,34 @@ def cria(numero, monitor):
     espera()
 
 
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "cinnamon/spices"
+FIXADOS = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "dotfiles/fixados-antes.json"
+
+
+def fixados(volta=False):
+    """A lista de janelas mostra só o que está aberto: quem abre programa é o Vicinae e o menu."""
+    uuid = "grouped-window-list@cinnamon.org"
+    antes = json.loads(FIXADOS.read_text()) if FIXADOS.is_file() else {}
+    mudou = False
+    for arq in (CONFIG / uuid).glob("*.json"):
+        conf = json.loads(arq.read_text())
+        atual = conf["pinned-apps"]["value"]
+        novo = antes.get(arq.stem, atual) if volta else []
+        if atual == novo:
+            continue
+        if not volta:
+            antes[arq.stem] = atual
+        conf["pinned-apps"]["value"] = novo
+        arq.write_text(json.dumps(conf, indent=4, ensure_ascii=False))
+        mudou = True
+    if mudou:  # o Cinnamon não relê o arquivo sozinho
+        subprocess.run(["gdbus", "call", "--session", "--dest", "org.Cinnamon", "--object-path", "/org/Cinnamon", "--method",
+                        "org.Cinnamon.ReloadXlet", uuid, "APPLET"], stdout=subprocess.DEVNULL, check=False)
+    if not volta and antes:
+        FIXADOS.parent.mkdir(parents=True, exist_ok=True)
+        FIXADOS.write_text(json.dumps(antes))
+
+
 def espera():
     """O Cinnamon também grava estas chaves ao montar uma barra; sem a pausa, desfaz o passo seguinte."""
     Gio.Settings.sync()
@@ -38,35 +68,67 @@ def barras():
     return [(int(n), int(m), lado) for n, m, lado in (b.split(":") for b in s.get_strv("panels-enabled"))]
 
 
-def divide():
-    um, monitor, _ = barras()[0]
-    dois = um + 1
-    itens = {(dois, "left"): [], (dois, "center"): [], (dois, "right"): [], (um, "center"): [], (um, "right"): []}
+def junta():
+    """Leva tudo da barra de baixo para a de cima do mesmo monitor e remove a de baixo."""
+    baixo, monitor, _ = next(b for b in barras() if b[2] == "bottom")
+    cima = next((n for n, m, lado in barras() if m == monitor and lado == "top"), None)
+    if cima is None:
+        cima = max(n for n, _, _ in barras()) + 1
+        cria(cima, monitor)
+    zonas, outros = {"left": [], "center": [], "right": []}, []
     for item in s.get_strv("enabled-applets"):
         painel, zona, _, nome, numero = item.split(":")
-        if painel != f"panel{um}":
-            continue
-        if nome.startswith(("grouped-window-list@", "window-list@", "panel-launchers@")):
-            destino = (um, "center")
-        elif nome.startswith("cornerbar@"):
-            destino = (um, "right")
+        if painel not in (f"panel{baixo}", f"panel{cima}"):
+            outros.append(item)
+        elif nome.startswith(JANELAS):
+            zonas["left"].append(f"{nome}:{numero}")
         elif nome == RELOGIO:
-            destino = (dois, "center")
-        elif nome.startswith("separator@") and zona == "left":
-            continue  # separava o menu dos aplicativos
-        else:
-            destino = (dois, zona)
-        itens[destino].append(f"{nome}:{numero}")
-    cria(dois, monitor)
-    s.set_strv("enabled-applets", [f"panel{p}:{z}:{i}:{x}" for (p, z), lista in itens.items() for i, x in enumerate(lista)])
+            zonas["right"].append(f"{nome}:{numero}")
+        elif not (nome.startswith("separator@") and zona == "left"):  # separava o menu dos aplicativos
+            zonas[zona].append(f"{nome}:{numero}")
+    # O menu primeiro, as janelas depois; mostrar a área de trabalho, no fim.
+    zonas["left"].sort(key=lambda x: (not x.startswith("menu@"), x.startswith(JANELAS)))
+    zonas["right"].sort(key=lambda x: x.startswith("cornerbar@"))
+    s.set_strv("enabled-applets", [f"panel{cima}:{z}:{i}:{x}" for z, lista in zonas.items() for i, x in enumerate(lista)] + outros)
     espera()
+    s.set_strv("panels-enabled", [b for b in s.get_strv("panels-enabled") if not b.startswith(f"{baixo}:")])
+    espera()
+
+
+def areas():
+    """Em cada barra de cima: os números das áreas no centro e o relógio no fim da direita."""
+    antes, saida, proximo = s.get_strv("enabled-applets"), [], s.get_int("next-applet-id")
+    for numero, _, lado in barras():
+        zonas = {"left": [], "center": [], "right": []}
+        for item in antes:
+            painel, zona, _, nome, ident = item.split(":")
+            if painel == f"panel{numero}":
+                zonas["right" if nome == RELOGIO else zona].append(f"{nome}:{ident}")
+        if lado == "top" and not any(x.startswith(AREAS) for x in zonas["center"]):
+            # Números no lugar das miniaturas, que são o padrão do applet.
+            conf = json.loads(Path(f"/usr/share/cinnamon/applets/{AREAS}/settings-schema.json").read_text())
+            for valor in conf.values():
+                if isinstance(valor, dict) and "default" in valor:
+                    valor["value"] = valor["default"]
+            conf["display-type"]["value"] = "buttons"
+            (CONFIG / AREAS).mkdir(parents=True, exist_ok=True)
+            (CONFIG / AREAS / f"{proximo}.json").write_text(json.dumps(conf, indent=4, ensure_ascii=False))
+            zonas["center"].insert(0, f"{AREAS}:{proximo}")
+            proximo += 1
+        # Relógio por último; a tira de mostrar a área de trabalho fica na beirada, depois dele.
+        zonas["right"].sort(key=lambda x: (x.startswith(RELOGIO), x.startswith("cornerbar@")) if not x.startswith("cornerbar@") else (True, True))
+        saida += [f"panel{numero}:{z}:{i}:{x}" for z, lista in zonas.items() for i, x in enumerate(lista)]
+    if saida != antes:
+        s.set_int("next-applet-id", proximo)
+        s.set_strv("enabled-applets", saida)
+        espera()
 
 
 def relogio(monitor):
     """Barra de cima só com o relógio, configurado como o do monitor principal."""
     numero = max(n for n, _, _ in barras()) + 1
     item = s.get_int("next-applet-id")
-    pasta = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "cinnamon/spices" / RELOGIO
+    pasta = CONFIG / RELOGIO
     atual = next((x.split(":")[4] for x in s.get_strv("enabled-applets") if f":{RELOGIO}:" in x), None)
     if atual and (pasta / f"{atual}.json").is_file():
         conf = json.loads((pasta / f"{atual}.json").read_text())
@@ -79,8 +141,13 @@ def relogio(monitor):
     espera()
 
 
-if len(barras()) == 1:
-    divide()
+if sys.argv[1:] == ["voltar"]:
+    fixados(volta=True)
+    sys.exit()
+if any(lado == "bottom" for _, _, lado in barras()):
+    junta()
 for monitor in range(Gdk.Display.get_default().get_n_monitors()):
     if all(m != monitor for _, m, _ in barras()):
         relogio(monitor)
+areas()
+fixados()

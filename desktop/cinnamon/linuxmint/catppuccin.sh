@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Visual Catppuccin Mocha com destaque Sapphire: menus, aplicativos, pastas, terminal, papel de
-# parede, botões da janela e a barra dividida em duas. Mantém fonte e cursor; não instala programa. Guarda o visual anterior para o `voltar`.
+# parede e a barra dividida em duas. Mantém formas, cantos, fonte e cursor; não instala programa (só baixa os ícones, pelo icones.sh). Guarda o visual anterior para o `voltar`.
 #
 # Uso: ./desktop/cinnamon/linuxmint/catppuccin.sh aplicar | voltar   (dentro da sessão Cinnamon)
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 theme=Mint-Y-Dark-Mocha
-icons=Mint-Y-Mocha
+icons=Mint-Y-Mocha  # gerado, com as pastas em Sapphire: fica de reserva
+iconset=Reversal-Slot # o aplicado: Reversal com as pastas do Slot Beauty (icones.sh)
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 dest="$data/themes/$theme"
+bin="$HOME/.local/bin"; [[ -z ${XDG_DATA_HOME:-} || $XDG_DATA_HOME == "$HOME/.local/share" ]] || bin="$data/bin" # sessão de teste
 wall="$data/backgrounds/catppuccin-ondas.png"
 saved="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/antes-catppuccin"
 # Na volta, os itens da barra saem da de cima antes de ela ser removida.
@@ -24,6 +26,8 @@ keys=(
     "org.x.velocitty highlight-running"
     "org.cinnamon.desktop.wm.preferences button-layout"
     "org.gnome.desktop.wm.preferences button-layout"
+    "org.cinnamon.desktop.wm.preferences num-workspaces"
+    "org.cinnamon number-workspaces"
     "org.cinnamon enabled-applets"
     "org.cinnamon panels-enabled"
     "org.cinnamon panels-height"
@@ -32,19 +36,6 @@ keys=(
     "org.cinnamon panel-zone-symbolic-icon-sizes"
     "org.cinnamon panel-zone-text-sizes"
 )
-
-# Tema GTK oficial (catppuccin/gtk, arquivado em 2024: não muda mais), conferido pelo sha256.
-name=catppuccin-mocha-sapphire-standard+default
-src="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/catppuccin-gtk-1.0.3/$name"
-official() {
-    [[ -f $src/gtk-4.0/gtk.css ]] && return
-    local tmp; tmp="$(mktemp -d)"
-    curl -fsSL -o "$tmp/t.zip" "https://github.com/catppuccin/gtk/releases/download/v1.0.3/${name/+/%2B}.zip"
-    echo "67fab5df50b833dc2cfa5283038cfbe2f3eafbb6a533ac123d4d556dfe02820b  $tmp/t.zip" | sha256sum -c --quiet
-    mkdir -p "$(dirname "$src")"
-    python3 -m zipfile -e "$tmp/t.zip" "$(dirname "$src")"
-    rm -r "$tmp"
-}
 
 case ${1:-} in
 aplicar)
@@ -56,15 +47,8 @@ aplicar)
         grep -q "^$schema"$'\t'"$key"$'\t' "$saved" ||
             printf '%s\t%s\t%s\n' "$schema" "$key" "$(gsettings get "$schema" "$key")" >>"$saved"
     done
-    official
-    /usr/bin/python3 "$here/catppuccin.py" "$dest" "$wall" "$data/icons/$icons" "$src"
-    old="$(gsettings get org.cinnamon.desktop.background picture-uri-list)"
-    new="$(python3 -c 'import re,sys; print(re.sub(r"file://[^\x27\"]+", "file://" + sys.argv[2], sys.argv[1]))' "$old" "$wall")"
-    if [[ $new == *"$wall"* ]]; then
-        gsettings set org.cinnamon.desktop.background picture-uri-list "$new"
-    else
-        gsettings set org.cinnamon.desktop.background picture-uri "file://$wall"
-    fi
+    /usr/bin/python3 "$here/catppuccin.py" "$dest" "$wall" "$data/icons/$icons"
+    # O papel de parede fica o dos dotfiles (common/wallpaper.jpg), posto pelo apply.sh; o de ondas só é gerado.
     # O menu por último: a extensão de destaque lê a cor do tema dos aplicativos.
     # Reaplicar com o mesmo nome não recarrega nada: passa antes pelo tema de origem.
     if [[ $(gsettings get org.cinnamon.desktop.interface gtk-theme) == "'$theme'" ]]; then
@@ -75,19 +59,25 @@ aplicar)
     gsettings set org.cinnamon.desktop.interface gtk-theme "$theme"
     gsettings set org.gnome.desktop.interface gtk-theme "$theme"
     gsettings set org.cinnamon.theme name "$theme"
-    gsettings set org.cinnamon.desktop.interface icon-theme "$icons"
-    gsettings set org.gnome.desktop.interface icon-theme "$icons"
+    # Sem rede o icones.sh falha: ficam os ícones gerados acima.
+    "$here/icones.sh" || echo "AVISO: ícones $iconset não instalados; ficando com $icons." >&2
+    [[ -f $data/icons/$iconset/index.theme ]] || iconset="$icons"
+    gsettings set org.cinnamon.desktop.interface icon-theme "$iconset"
+    gsettings set org.gnome.desktop.interface icon-theme "$iconset"
     # Terminal com o botão de nova aba à direita. ~/.local/bin vem antes de /usr/bin na sessão.
-    ln -sfn "$here/velocitty" "$HOME/.local/bin/velocitty"
-    # Botões à esquerda: fechar, minimizar e maximizar. O desenho está no tema.
-    gsettings set org.cinnamon.desktop.wm.preferences button-layout close,minimize,maximize:
-    gsettings set org.gnome.desktop.wm.preferences button-layout close,minimize,maximize:
+    mkdir -p "$bin"
+    ln -sfn "$here/velocitty" "$bin/velocitty"
+    # Botões da janela à direita, na ordem padrão do Mint.
+    gsettings set org.cinnamon.desktop.wm.preferences button-layout :minimize,maximize,close
+    gsettings set org.gnome.desktop.wm.preferences button-layout :minimize,maximize,close
     # A paleta Mocha do Velocitty com o título no tom das outras janelas; a da home vale primeiro.
     mkdir -p "$data/velocitty/palettes"
     sed 's/^Titlebar=.*/Titlebar=#181825/; s/^Name=.*/Name=Catppuccin Mocha/' "/usr/share/velocitty/palettes/Catppuccin Mocha.palette" >"$data/velocitty/palettes/Catppuccin Mocha.palette"
     gsettings set org.x.velocitty highlight-running false # clareava o título com um programa rodando
     gsettings set org.x.velocitty palette Mint
     gsettings set org.x.velocitty palette "Catppuccin Mocha"
+    gsettings set org.cinnamon.desktop.wm.preferences num-workspaces 9
+    gsettings set org.cinnamon number-workspaces 9 # o que o Cinnamon recria no login
     /usr/bin/python3 "$here/barras.py"
     echo "Catppuccin aplicado. Programas abertos podem precisar ser reabertos. Para desfazer: $0 voltar"
     ;;
@@ -97,7 +87,8 @@ voltar)
         gsettings set "$schema" "$key" "$value"
         [[ $key != enabled-applets ]] || sleep 1
     done <"$saved"
-    [[ ! -L $HOME/.local/bin/velocitty ]] || rm "$HOME/.local/bin/velocitty"
+    [[ ! -L $bin/velocitty ]] || rm "$bin/velocitty"
+    /usr/bin/python3 "$here/barras.py" voltar
     echo "Visual anterior de volta."
     ;;
 *)

@@ -35,8 +35,9 @@ gs() { gsettings set "$@"; }
 
 echo "== Áreas de trabalho: 10 fixas"
 gs org.cinnamon.muffin dynamic-workspaces false
-gs org.cinnamon.desktop.wm.preferences num-workspaces 10
-gs org.cinnamon number-workspaces 10 # o que o Cinnamon recria no login
+areas=10; [[ -z $stock ]] || areas=9
+gs org.cinnamon.desktop.wm.preferences num-workspaces $areas
+gs org.cinnamon number-workspaces $areas # o que o Cinnamon recria no login
 
 echo "== Atalhos: Meta+1…0 (ir) e Meta+Shift+1…0 (mover a janela)"
 for n in 1 2 3 4 5 6 7 8 9 10; do
@@ -66,7 +67,9 @@ echo "== Vicinae: launcher no lugar do menu"
 # O Muffin não tem layer-shell: com ele ligado o servidor do Vicinae cai com erro
 # de protocolo ao abrir a janela. O arquivo só é gravado enquanto não trata disso,
 # para manter o que a tela de configurações do Vicinae escrever depois.
-if command -v vicinae >/dev/null; then
+if [[ -n $stock ]]; then
+    "$repo/desktop/cinnamon/linuxmint/vicinae.sh"
+elif command -v vicinae >/dev/null; then
     grep -qs layer_shell "$HOME/.config/vicinae/settings.json" \
         || install -Dm644 "$repo/desktop/cinnamon/vicinae.json" "$HOME/.config/vicinae/settings.json"
     systemctl --user enable --now vicinae
@@ -81,7 +84,7 @@ import ast, glob, json, os, shutil, subprocess, time
 SCHEMA = "org.cinnamon.desktop.keybindings"
 BASE = "/org/cinnamon/desktop/keybindings/custom-keybindings/"
 wanted = [  # (id, nome, comando, teclas)
-    ("vicinae", "Vicinae", "vicinae toggle", ["Super_L", "<Super>space"]),  # Meta sozinho, como era o menu
+    ("vicinae", "Vicinae", "vicinae toggle", ["<Super>space"] if os.environ["STOCK"] else ["Super_L", "<Super>space"]),  # Meta sozinho, como era o menu; no Mint ele continua do menu
     ("claude", "Claude", "claude-desktop", ["<Super>c"]),
     ("settings", "Configurações", "cinnamon-settings", ["<Shift><Super>s"]),
     ("herdr", "Herdr", "herdr-app", ["<Super>i"]),
@@ -188,7 +191,7 @@ mint_corners = [
     ("RoundedCorners@klangman", "border-width", 1),
     ("RoundedCorners@klangman", "disable-maximized", True),
 ]
-menu_key = "Super_L::<Super>space"  # Meta sozinho abre o menu; Meta+Espaço entra no lugar do Super direito
+menu_key = "Super_L::" if stock else "Super_L::<Super>space"  # no Mint, Meta+Espaço é do Vicinae; Meta sozinho abre o menu; Meta+Espaço entra no lugar do Super direito
 for applet, key, value in [option for option in [
     ("menu@cinnamon.org", "overlay-key", menu_key),
     ("menu@cinnamon.org", "show-avatar", True),       # foto de perfil (~/.face) no topo da barra lateral
@@ -315,12 +318,10 @@ fi
 echo "== Papel de parede (o bloqueio de tela usa o mesmo)"
 wall="$HOME/.local/share/backgrounds/dotfiles.jpg"
 install -Dm644 "$repo/common/wallpaper.jpg" "$wall"
-if [[ -z $mocha ]]; then
-    # O Cinnamon 6.8 migra esta chave para picture-uri-list e a esvazia; é o esperado.
-    gs org.cinnamon.desktop.background picture-uri "file://$wall"
-    gs org.cinnamon.desktop.background picture-options zoom
-    sleep 1
-fi
+# O Cinnamon 6.8 migra esta chave para picture-uri-list e a esvazia; é o esperado.
+gs org.cinnamon.desktop.background picture-uri "file://$wall"
+gs org.cinnamon.desktop.background picture-options zoom
+sleep 1
 if [[ -n $stock ]]; then
     echo "== Catppuccin Mocha com Sapphire (cores, pastas, terminal, papel de parede e barras)"
     "$repo/desktop/cinnamon/linuxmint/catppuccin.sh" aplicar

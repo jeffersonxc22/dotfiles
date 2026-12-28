@@ -5,18 +5,25 @@ repositório, dentro da sessão gráfica. O repositório pode ficar em qualquer 
 
 ## O que fica como o Mint entrega
 
-- **Visual:** formas e ícones do Mint, com outras cores (item seguinte). Dos dotfiles vêm a fonte Inter 11, os
+- **Visual:** formas do Mint, com outras cores (item seguinte). Dos dotfiles vêm a fonte Inter 11, os
   atalhos, as 10 áreas de trabalho, o GMerry, o foco que segue o mouse, o cursor Future em tamanho
   20, o efeito de abrir e fechar e os cantos de 8 px iguais em todas as janelas
   (`desktop/cinnamon/linuxmint/` e a extensão Rounded Corners).
 - **Tema e cor:** Catppuccin Mocha com destaque Sapphire, por `desktop/cinnamon/linuxmint/catppuccin.sh`,
-  sem instalar programa. `aplicar` monta o tema Mint-Y-Dark-Mocha: GTK 3 e 4 do tema oficial do
-  Catppuccin (botões da janela em bolinhas, à esquerda); menus, libadwaita e pastas a partir dos
-  instalados, só com outras cores (rode de novo quando o Mint os atualizar). Gera também o papel
-  de parede e a paleta do terminal. `voltar` devolve o visual de antes, com a barra única.
+  sem instalar programa. `aplicar` gera os temas Mint-Y-Dark-Mocha e Mint-Y-Mocha a partir dos
+  instalados (rode de novo quando o Mint os atualizar) e a paleta do terminal. O papel de parede
+  é o `common/wallpaper.jpg`, posto pelo `apply.sh`.
+- **Ícones:** Reversal-Slot, montado por `desktop/cinnamon/linuxmint/icones.sh` (chamado pelo
+  `catppuccin.sh`): os ícones do Reversal com as pastas do Slot Beauty Dark, baixados em
+  `~/.local/share/icons` com commit e sha256 fixados. Sem rede, ficam os do Mint-Y-Mocha.
+  Nas janelas só a cor muda: a barra e os botões, à direita, têm a forma do Mint-Y. `voltar`
+  devolve o visual de antes, com a barra única.
 - **Terminal:** `~/.local/bin/velocitty` abre o Velocitty do Mint com o botão de nova aba à direita.
-- **Barras:** em cima, uma fina com menu, relógio e bandeja; embaixo, só os aplicativos. Os outros
-  monitores ganham a de cima com o relógio (`barras.py`, chamado pelo `catppuccin.sh`).
+- **Barras:** uma só por monitor, em cima: menu e janelas abertas, números das áreas no centro,
+  bandeja e relógio no fim (`barras.py`, chamado pelo `catppuccin.sh`). Cada ícone da bandeja tem
+  uma cor do Catppuccin; o destaque continua só no Sapphire.
+- **Lançador:** Vicinae no `Super+Espaço` (`desktop/cinnamon/linuxmint/vicinae.sh`; `remover`
+  desinstala). O menu do Cinnamon continua no `Super`.
 - **Tela de login:** `desktop/cinnamon/linuxmint/login.sh` copia o papel de parede, a cor, a fonte, o cursor e a foto
   (`~/.face`) e fixa a escala normal. Rode de novo depois de trocar um deles.
 - **Cursor:** `desktop/cinnamon/linuxmint/cursor.sh` (chamado pelo `apply.sh`) cuida da sessão, e o
